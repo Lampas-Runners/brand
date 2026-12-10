@@ -1,0 +1,22 @@
+{
+  "name": "@lampas-runners/brand",
+  "version": "1.0.0",
+  "description": "Design system oficial das aplicações Lampas Runners",
+  "license": "UNLICENSED",
+  "type": "module",
+  "files": [
+    "assets",
+    "styles",
+    "README.md",
+    "BRANDING.md"
+  ],
+  "exports": {
+    ".": "./styles/brand.css",
+    "./styles.css": "./styles/brand.css",
+    "./tokens.css": "./styles/tokens.css",
+    "./assets/*": "./assets/*"
+  },
+  "sideEffects": [
+    "*.css"
+  ]
+}
