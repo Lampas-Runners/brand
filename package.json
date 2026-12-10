@@ -19,6 +19,7 @@
     "./header.js": "./components/header.js"
   },
   "sideEffects": [
-    "*.css"
+    "*.css",
+    "./components/header.js"
   ]
 }
