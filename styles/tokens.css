@@ -1,0 +1,36 @@
+:root {
+  /* Lampas Runners — official brand palette */
+  --lr-color-beige: #f3eee3;
+  --lr-color-beige-light: #fbf8f1;
+  --lr-color-beige-border: #d9cfbd;
+  --lr-color-navy: #08294b;
+  --lr-color-navy-secondary: #172d46;
+  --lr-color-gold: #b5965a;
+  --lr-color-gold-light: #c6ad7b;
+  --lr-color-text: #172d46;
+  --lr-color-muted: #687484;
+  --lr-color-white: #ffffff;
+
+  /* Typography */
+  --lr-font-heading: "Manrope", sans-serif;
+  --lr-font-body: "DM Sans", sans-serif;
+
+  /* Layout */
+  --lr-content-width: 1280px;
+  --lr-page-gutter: 24px;
+  --lr-header-height: 82px;
+
+  /* Shape and elevation */
+  --lr-radius-sm: 8px;
+  --lr-radius-md: 11px;
+  --lr-radius-lg: 16px;
+  --lr-border: 1px solid var(--lr-color-beige-border);
+  --lr-shadow-card: 0 12px 30px rgb(23 45 70 / 6%);
+}
+
+@media (max-width: 700px) {
+  :root {
+    --lr-page-gutter: 16px;
+    --lr-header-height: 72px;
+  }
+}
