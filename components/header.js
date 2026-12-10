@@ -8,9 +8,9 @@ class LampasBrandHeader extends HTMLElement {
       <style>
         :host { display:block; color:var(--lr-color-text,#172d46); font-family:var(--lr-font-body,"DM Sans",sans-serif); }
         *,*::before,*::after { box-sizing:border-box; }
-        header { min-height:var(--lr-header-height,76px); display:flex; align-items:center; justify-content:space-between; gap:20px; border-bottom:1px solid var(--lr-color-beige-border,#d9cfbd); }
+        header { min-height:var(--lr-header-height,76px); display:flex; align-items:center; justify-content:space-between; gap:20px; border-bottom:1px solid var(--lr-color-beige-border,#d9cfbd); width:100%; }
         a { display:inline-flex; align-items:center; gap:10px; min-width:0; color:var(--lr-color-navy,#172d46); text-decoration:none; white-space:nowrap; }
-        .logo { display:block; width:43px; height:36px; flex:0 0 auto; }
+        .logo { display:block; width:43px; height:36px; flex:0 0 auto; overflow:visible; }
         .name { font-family:var(--lr-font-heading,Manrope,sans-serif); font-size:15px; font-weight:800; letter-spacing:0; }
         .divider { color:var(--lr-color-beige-border,#d9cfbd); font-size:19px; }
         .app { color:var(--lr-color-gold,#b5965a); font-family:var(--lr-font-heading,Manrope,sans-serif); font-size:12px; font-weight:700; letter-spacing:.6px; }
