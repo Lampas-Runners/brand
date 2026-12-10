@@ -1,0 +1,116 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap");
+@import "./tokens.css";
+
+:root {
+  color-scheme: light;
+}
+
+.lr-brand,
+.lr-brand * {
+  box-sizing: border-box;
+}
+
+.lr-brand {
+  color: var(--lr-color-text);
+  font-family: var(--lr-font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+.lr-container {
+  width: min(var(--lr-content-width), calc(100% - (var(--lr-page-gutter) * 2)));
+  margin-inline: auto;
+}
+
+.lr-header {
+  min-height: var(--lr-header-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  border-bottom: var(--lr-border);
+}
+
+.lr-brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--lr-color-navy);
+  text-decoration: none;
+}
+
+.lr-brand-logo {
+  display: block;
+  width: 52px;
+  height: 40px;
+  object-fit: contain;
+}
+
+.lr-brand-name {
+  font-family: var(--lr-font-heading);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: .2px;
+}
+
+.lr-app-name {
+  padding-left: 14px;
+  border-left: 1px solid var(--lr-color-beige-border);
+  color: var(--lr-color-gold);
+  font-family: var(--lr-font-heading);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .5px;
+}
+
+.lr-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.lr-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 25px 30px;
+  color: var(--lr-color-muted);
+  font-size: 11px;
+}
+
+.lr-footer a {
+  color: var(--lr-color-navy);
+  font-family: var(--lr-font-heading);
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-decoration: none;
+}
+
+.lr-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 10px 18px;
+  border: 1px solid var(--lr-color-navy);
+  border-radius: 999px;
+  background: var(--lr-color-navy);
+  color: var(--lr-color-beige);
+  font: 700 13px var(--lr-font-body);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.lr-button--outline {
+  background: transparent;
+  color: var(--lr-color-navy);
+}
+
+@media (max-width: 700px) {
+  .lr-header { gap: 12px; }
+  .lr-brand-logo { width: 44px; height: 36px; }
+  .lr-brand-name { font-size: 13px; }
+  .lr-app-name { padding-left: 9px; font-size: 11px; }
+  .lr-footer { flex-wrap: wrap; }
+}
