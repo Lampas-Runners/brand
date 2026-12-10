@@ -1,12 +1,13 @@
 {
   "name": "@lampas-runners/brand",
   "version": "1.0.0",
-  "description": "Design system oficial das aplicações Lampas Runners",
+  "description": "Design System oficial das aplicações Lampas Runners",
   "license": "UNLICENSED",
   "type": "module",
   "files": [
     "assets",
     "styles",
+    "components",
     "README.md",
     "BRANDING.md"
   ],
@@ -14,6 +15,7 @@
     ".": "./styles/brand.css",
     "./styles.css": "./styles/brand.css",
     "./tokens.css": "./styles/tokens.css",
+    "./astro/BrandHeader.astro": "./components/BrandHeader.astro",
     "./assets/*": "./assets/*"
   },
   "sideEffects": [
