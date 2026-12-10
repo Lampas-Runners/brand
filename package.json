@@ -7,7 +7,7 @@
   "files": [
     "assets",
     "styles",
-    "components",
+    "components/header.js",
     "README.md",
     "BRANDING.md"
   ],
@@ -15,8 +15,8 @@
     ".": "./styles/brand.css",
     "./styles.css": "./styles/brand.css",
     "./tokens.css": "./styles/tokens.css",
-    "./astro/BrandHeader.astro": "./components/BrandHeader.astro",
-    "./assets/*": "./assets/*"
+    "./assets/*": "./assets/*",
+    "./header.js": "./components/header.js"
   },
   "sideEffects": [
     "*.css"
