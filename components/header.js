@@ -41,7 +41,8 @@ class LampasBrandHeader extends HTMLElement {
         <div class="actions"><slot name="actions"></slot></div>
       </header>
       <style>
-        .identity { display:flex; align-items:center; min-width:0; }
+        .identity { display:flex; align-items:center; gap:12px; min-width:0; }
+        @media(max-width:640px) { .identity { gap:7px; } }
       </style>
     `;
   }
