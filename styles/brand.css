@@ -114,3 +114,22 @@
   .lr-app-name { padding-left: 9px; font-size: 11px; }
   .lr-footer { flex-wrap: wrap; }
 }
+
+/* Shared accordion indicator: the entire section header handles interaction. */
+.lr-section-toggle {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--lr-color-navy-secondary);
+  border-radius: var(--lr-radius-sm);
+  background: var(--lr-color-beige-light);
+  color: var(--lr-color-navy-secondary);
+  font: 500 23px/1 var(--lr-font-body);
+  margin-inline-start: auto;
+  user-select: none;
+}
