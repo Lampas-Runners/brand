@@ -3,7 +3,7 @@ const LR_PROFILE = "https://calendar.lampasrunners.pt/api/v1/auth/profile";
 const LR_CALENDAR = "https://calendar.lampasrunners.pt";
 const LR_ROLES = {
   "lr-member": "Membro LR",
-  "calendar-admin": "Admin Calendar",
+  "calendar-admin": "Admin Calendário",
   "registrations-admin": "Admin Registrations",
   "lr-admin": "Admin LR",
 };
@@ -115,7 +115,7 @@ class LampasProfileMenu extends HTMLElement {
       }
     }
     const links=[];
-    if(global||p.roles.includes("calendar-admin"))links.push(["Backoffice Calendar","https://calendar.lampasrunners.pt/admin"]);
+    if(global||p.roles.includes("calendar-admin"))links.push(["Backoffice Calendário","https://calendar.lampasrunners.pt/admin"]);
     if(global||p.roles.includes("registrations-admin"))links.push(["Backoffice Registrations","https://registrations.lampasrunners.pt/admin"]);
     if(global)links.push(["Backoffice central","https://admin.lampasrunners.pt/"]);
     if(global||p.roles.includes("lr-member")||p.roles.includes("calendar-admin"))links.push(["As minhas provas","https://calendar.lampasrunners.pt/profile"]);
