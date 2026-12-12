@@ -16,13 +16,13 @@ class LampasProfileMenu extends HTMLElement {
     this.profile = null;
     this.busy = false;
     this.root = this.attachShadow({mode:"open"});
-    this.root.innerHTML = '<style>:host{display:inline-flex;position:relative;flex:0 0 auto;color:var(--lr-color-navy,#08294b);font-family:var(--lr-font-body,system-ui,sans-serif);z-index:100}*,*::before,*::after{box-sizing:border-box}button,a{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible{outline:2px solid #b5965a;outline-offset:3px}.avatar{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;border:1px solid #d9cfbd;background:#fff;color:#08294b;font-weight:800;font-size:16px;box-shadow:none;padding:0}.avatar.signed-in{background:#08294b;color:#fff;border-color:#08294b}.menu{position:absolute;top:calc(100% + 10px);right:0;width:min(290px,calc(100vw - 32px));padding:15px;background:#faf7ef;border:1px solid #d9cfbd;border-radius:13px;box-shadow:0 14px 35px #08294b24;text-align:left;white-space:normal;z-index:120}.menu[hidden]{display:none}.name{display:block;font-weight:800;font-size:15px;overflow-wrap:anywhere}.email{display:block;font-size:12px;color:#687484;overflow-wrap:anywhere;margin:3px 0 10px}.caption{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#687484;margin:12px 0 6px}.roles{display:flex;flex-wrap:wrap;gap:5px}.role{font-size:11px;font-weight:650;padding:4px 8px;border-radius:99px;background:#ebe4d4;color:#08294b}.links{display:grid;gap:2px}.links a,.logout,.app-settings,.profile-edit-toggle{display:block;text-decoration:none;text-align:left;color:#08294b;font-weight:650;font-size:13px;padding:8px 0;border:0;background:transparent;width:100%}.role.inherited{background:transparent;border:1px dashed #b6a98e;color:#526477}.links a{border-radius:8px;padding:8px 10px}.links a.active{background:#08294b;color:#fff}.links a.active:hover{text-decoration:none}.links a:hover,.logout:hover,.app-settings:hover{text-decoration:underline}.profile-edit-toggle{font-size:12px;padding:5px 0;color:#526477}.profile-edit{display:grid;gap:8px;margin:6px 0 12px}.profile-edit[hidden]{display:none}.profile-edit label{font-size:12px;font-weight:650}.profile-edit input{width:100%;font:inherit;font-size:14px;padding:8px;border:1px solid #d9cfbd;border-radius:6px;background:#fff;color:#08294b}.profile-edit-actions{display:flex;gap:8px;flex-wrap:wrap}.profile-edit-actions button{font-size:12px;border:1px solid #08294b;border-radius:6px;padding:7px 10px;color:#08294b;background:transparent}.profile-edit-actions button[type=submit]{background:#08294b;color:#fff}.profile-edit-status{font-size:12px;color:#993a28}.logout{border-top:1px solid #d9cfbd;margin-top:8px;padding-top:12px}@media(max-width:640px){.avatar{width:37px;height:37px}.menu{right:0}}</style><button class="avatar" type="button" aria-label="Iniciar sessão com Google" aria-expanded="false">'+LR_GOOGLE_ICON+'</button><div class="menu" hidden></div>';
+    this.root.innerHTML = '<style>:host{display:inline-flex;position:relative;flex:0 0 auto;color:var(--lr-color-navy,#08294b);font-family:var(--lr-font-body,system-ui,sans-serif);z-index:100}*,*::before,*::after{box-sizing:border-box}button,a{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible{outline:2px solid #b5965a;outline-offset:3px}.avatar{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;border:1px solid #d9cfbd;background:#fff;color:#08294b;font-weight:800;font-size:16px;box-shadow:none;padding:0}.avatar.signed-in{background:#08294b;color:#fff;border-color:#08294b}.menu{position:absolute;top:calc(100% + 10px);right:0;width:min(290px,calc(100vw - 32px));padding:15px;background:#faf7ef;border:1px solid #d9cfbd;border-radius:13px;box-shadow:0 14px 35px #08294b24;text-align:left;white-space:normal;z-index:120}.menu[hidden]{display:none}.name{display:block;font-weight:800;font-size:15px;overflow-wrap:anywhere}.email{display:block;font-size:12px;color:#687484;overflow-wrap:anywhere;margin:3px 0 10px}.caption{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#687484;margin:12px 0 6px}.roles{display:flex;flex-wrap:wrap;gap:5px}.role{font-size:11px;font-weight:650;padding:4px 8px;border-radius:99px;background:#ebe4d4;color:#08294b}.links{display:grid;gap:2px}.links a,.logout,.app-settings,.profile-edit-toggle{display:block;text-decoration:none;text-align:left;color:#08294b;font-weight:650;font-size:13px;padding:8px 0;border:0;background:transparent;width:100%}.role.inherited{background:transparent;border:1px dashed #b6a98e;color:#526477}.links a{border-radius:8px;padding:8px 10px}.links a.active{background:#08294b;color:#fff}.links a.active:hover{text-decoration:none}.links a:hover,.logout:hover,.app-settings:hover{text-decoration:underline}.profile-edit-toggle{font-size:12px;padding:5px 0;color:#526477}.profile-edit{display:grid;gap:8px;margin:6px 0 12px}.profile-edit[hidden]{display:none}.profile-edit label{font-size:12px;font-weight:650}.profile-edit input{width:100%;font:inherit;font-size:14px;padding:8px;border:1px solid #d9cfbd;border-radius:6px;background:#fff;color:#08294b}.profile-edit-actions{display:flex;gap:8px;flex-wrap:wrap}.profile-edit-actions button{font-size:12px;border:1px solid #08294b;border-radius:6px;padding:7px 10px;color:#08294b;background:transparent}.profile-edit-actions button[type=submit]{background:#08294b;color:#fff}.profile-edit-status{font-size:12px;color:#993a28}.logout{border-top:1px solid #d9cfbd;margin-top:8px;padding-top:12px}@media(max-width:640px){.avatar{width:37px;height:37px}.menu{right:0}}.menu{max-height:min(75dvh,600px);overflow-y:auto;overscroll-behavior:contain}.profile-name-row{display:flex;align-items:center;gap:7px;min-width:0}.profile-name-row .name{flex:0 1 auto}.profile-icon-button{display:inline-grid;place-items:center;flex:0 0 27px;width:27px;height:27px;padding:0;border:1px solid #d9cfbd;border-radius:6px;color:#08294b;background:transparent}.profile-icon-button:hover{border-color:#08294b}.profile-save{background:#08294b;color:#fff;border-color:#08294b}.profile-inline-edit{display:flex;align-items:center;gap:5px;width:100%;min-width:0}.profile-inline-edit input{flex:1;min-width:0;font:inherit;font-weight:700;font-size:14px;padding:6px;border:1px solid #9aabba;border-radius:6px;background:#fff;color:#08294b}.profile-name-hint{display:block;color:#687484;font-size:10px;margin-top:5px}.profile-name-row [hidden],.profile-name-hint[hidden],.profile-edit-status[hidden],.functions-detail[hidden]{display:none!important}.profile-functions{margin:8px 0 12px}.functions-toggle{display:flex;align-items:center;gap:8px;width:100%;padding:8px 10px;border:1px solid #d9cfbd;border-radius:9px;color:#08294b;background:#f1ece0;text-align:left;font-size:13px;font-weight:700;touch-action:manipulation;-webkit-touch-callout:none;user-select:none}.functions-icon,.functions-arrow{display:inline-flex}.functions-label{flex:1}.functions-count{border-radius:99px;background:#e2d9c4;padding:2px 8px;font-size:11px}.functions-arrow{transition:transform .15s}.functions-toggle[aria-expanded=true] .functions-arrow{transform:rotate(90deg)}.functions-detail{margin-top:7px;padding:10px;border:1px solid #d9cfbd;border-radius:8px;background:#fffdf6;display:grid;justify-items:start;gap:7px}.functions-heading{font-size:12px;color:#687484}.function-chip{display:inline-flex;align-items:center;gap:5px;border-radius:99px;font-size:11px;font-weight:650;padding:5px 10px;max-width:100%;overflow-wrap:anywhere}.function-parent{background:#08294b;color:white}.function-child{background:#dce4ec;color:#08294b}.functions-children{margin-left:12px;padding-left:13px;border-left:1px solid #aebac7;display:grid;gap:6px;max-width:calc(100% - 12px)}.function-child-row{position:relative}.function-child-row:before{content:"";position:absolute;left:-13px;top:50%;width:10px;border-top:1px solid #aebac7}.function-direct-dot{width:5px;height:5px;background:#526477;border-radius:50%}</style><button class="avatar" type="button" aria-label="Iniciar sessão com Google" aria-expanded="false">'+LR_GOOGLE_ICON+'</button><div class="menu" hidden></div>';
     this.button=this.root.querySelector("button");
     this.menu=this.root.querySelector(".menu");
     this.onOutside=e=>{if(!e.composedPath().includes(this))this.close()};
     this.onKey=e=>{if(e.key==="Escape"){this.close();this.button.focus()}};
     this.onRefresh=()=>this.refresh();
-    this.button.addEventListener("click",()=>{if(!this.profile){this.login(false);return}this.menu.hidden=!this.menu.hidden;this.button.setAttribute("aria-expanded",String(!this.menu.hidden))});
+    this.button.addEventListener("click",()=>{if(!this.profile){this.login(false);return}if(!this.menu.hidden){this.close();return}this.render();this.menu.hidden=false;this.button.setAttribute("aria-expanded","true")});
     document.addEventListener("pointerdown",this.onOutside);
     document.addEventListener("keydown",this.onKey);
     window.addEventListener("focus",this.onRefresh);
@@ -43,7 +43,7 @@ class LampasProfileMenu extends HTMLElement {
     window.removeEventListener("lr-profile-refresh",this.onRefresh);
     clearInterval(this.timer);
   }
-  close(){this.menu.hidden=true;this.button.setAttribute("aria-expanded","false")}
+  close(){this.menu.hidden=true;this.button.setAttribute("aria-expanded","false");this.menu.querySelector(".functions-detail")?.setAttribute("hidden","");this.menu.querySelector(".functions-toggle")?.setAttribute("aria-expanded","false")}
   login(silent){
     const target=new URL("/",LR_CALENDAR);
     target.searchParams.set("lr_profile_login","1");
@@ -75,50 +75,82 @@ class LampasProfileMenu extends HTMLElement {
     this.button.textContent=Array.from(p.name.trim()||p.email||"M")[0].toLocaleUpperCase("pt-PT");
     this.button.setAttribute("aria-label","Perfil de "+p.name);
     const add=(tag,cls,value,parent=this.menu)=>{const e=document.createElement(tag);e.className=cls;e.textContent=value;parent.append(e);return e};
-    add("strong","name",p.name);add("span","email",p.email);
-    add("div","caption","Definições do perfil");
-    const edit=add("button","profile-edit-toggle","Alterar nome de apresentação");
-    edit.type="button";edit.setAttribute("aria-expanded","false");
-    const form=add("form","profile-edit","");form.hidden=true;
-    const label=add("label","","Nome de apresentação",form);
-    const input=add("input","","",label);input.type="text";input.name="display_name";input.maxLength=100;input.autocomplete="nickname";input.value=p.displayName||"";input.placeholder=p.originalName;
-    add("span","email","Deixa vazio para usar o nome original.",form);
-    const actions=add("div","profile-edit-actions","",form);
-    const save=add("button","","Guardar",actions);save.type="submit";
-    const reset=add("button","","Repor nome original",actions);reset.type="button";reset.addEventListener("click",()=>{input.value="";input.focus()});
-    const feedback=add("span","profile-edit-status","",form);feedback.setAttribute("role","status");
-    edit.addEventListener("click",()=>{form.hidden=!form.hidden;edit.setAttribute("aria-expanded",String(!form.hidden));if(!form.hidden)input.focus()});
+    const glyphs={
+      edit:'<path d="m15 5 4 4M4 20l5-1 12-12a2.8 2.8 0 0 0-4-4L5 15z"/>',
+      save:'<path d="m5 12 4 4L19 6"/>',
+      cancel:'<path d="m6 6 12 12M18 6 6 18"/>',
+      layers:'<path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/>',
+      arrow:'<path d="m9 6 6 6-6 6"/>',
+    };
+    const icon=(node,key)=>{node.innerHTML='<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+glyphs[key]+'</svg>';};
+    const nameRow=add("div","profile-name-row","");
+    const name=add("strong","name",p.name,nameRow);
+    const edit=add("button","profile-icon-button","",nameRow);
+    edit.type="button";edit.title="Editar nome de apresentação";edit.setAttribute("aria-label",edit.title);icon(edit,"edit");
+    const form=add("form","profile-inline-edit","",nameRow);form.hidden=true;
+    const input=add("input","","",form);input.type="text";input.name="display_name";input.maxLength=100;input.autocomplete="nickname";input.setAttribute("aria-label","Nome de apresentação");input.value=p.name;input.placeholder=p.originalName;
+    const save=add("button","profile-icon-button profile-save","",form);save.type="submit";save.title="Guardar nome";save.setAttribute("aria-label",save.title);icon(save,"save");
+    const cancel=add("button","profile-icon-button","",form);cancel.type="button";cancel.title="Cancelar edição";cancel.setAttribute("aria-label",cancel.title);icon(cancel,"cancel");
+    const hint=add("span","profile-name-hint","Deixa vazio para repor o nome original.");hint.hidden=true;
+    const feedback=add("span","profile-edit-status","");feedback.setAttribute("role","status");feedback.hidden=true;
+    add("span","email",p.email);
+    const setEditing=value=>{name.hidden=value;edit.hidden=value;form.hidden=!value;hint.hidden=!value;feedback.hidden=true;if(value){input.value=p.name;input.focus();input.select();}};
+    edit.addEventListener("click",()=>setEditing(true));
+    cancel.addEventListener("click",()=>{if(!this.savingName){setEditing(false);edit.focus()}});
+    form.addEventListener("keydown",event=>{if(event.key==="Escape"&&!this.savingName){event.stopPropagation();setEditing(false);edit.focus()}});
     form.addEventListener("submit",async event=>{
       event.preventDefault();if(this.savingName)return;
-      this.savingName=true;save.disabled=true;reset.disabled=true;input.disabled=true;feedback.textContent="";
+      this.savingName=true;save.disabled=true;cancel.disabled=true;input.disabled=true;feedback.textContent="";feedback.hidden=true;
       try{
         const response=await fetch(LR_PROFILE+"/display-name",{method:"POST",credentials:"include",cache:"no-store",body:new URLSearchParams({display_name:input.value})});
         const data=await response.json();
         if(!response.ok||data.authenticated!==true)throw Error(typeof data.detail==="string"?data.detail:"Não foi possível guardar o nome.");
         this.profile={name:String(data.name||"Membro"),originalName:String(data.original_name||"Membro"),displayName:typeof data.display_name==="string"?data.display_name:"",email:String(data.email||""),roles:Array.isArray(data.roles)?data.roles.filter(r=>Object.hasOwn(LR_ROLES,r)):[]};
-        this.render();this.menu.hidden=false;this.button.setAttribute("aria-expanded","true");
+        const wasOpen=!this.menu.hidden;
+        this.render();if(wasOpen){this.menu.hidden=false;this.button.setAttribute("aria-expanded","true");}
         window.dispatchEvent(new Event("lr-profile-name-changed"));
-      }catch(error){feedback.textContent=error instanceof Error?error.message:"Não foi possível guardar o nome.";}
-      finally{this.savingName=false;save.disabled=false;reset.disabled=false;input.disabled=false;}
+      }catch(error){feedback.textContent=error instanceof Error?error.message:"Não foi possível guardar o nome.";feedback.hidden=false;}
+      finally{this.savingName=false;save.disabled=false;cancel.disabled=false;input.disabled=false;}
     });
     const global=p.roles.includes("lr-admin");
-    add("div","caption","Roles atribuídas");
-    const roles=add("div","roles","");
-    for(const role of Object.keys(LR_ROLES).filter(r=>p.roles.includes(r)))add("span","role",LR_ROLES[role],roles);
-    if(!p.roles.length)add("span","role","Viewer",roles);
+    const uniqueRoles=Object.keys(LR_ROLES).filter(r=>p.roles.includes(r));
+    const effective=global?Object.keys(LR_ROLES):uniqueRoles;
+    const group=add("div","profile-functions","");
+    const toggle=add("button","functions-toggle","",group);toggle.type="button";toggle.setAttribute("aria-expanded","false");
+    icon(add("span","functions-icon","",toggle),"layers");
+    add("span","functions-label","Funções",toggle);
+    add("span","functions-count",String(effective.length||1),toggle);
+    icon(add("span","functions-arrow","",toggle),"arrow");
+    const panel=add("div","functions-detail","",group);panel.hidden=true;
+    add("strong","functions-heading","As tuas funções",panel);
+    const roleChip=(r,parent,cls)=>{const chip=add("span","function-chip "+cls,LR_ROLES[r]||"Viewer",parent);return chip;};
     if(global){
-      const inherited=Object.keys(LR_ROLES).filter(r=>r!=="lr-admin"&&!p.roles.includes(r));
-      if(inherited.length){
-        add("div","caption","Roles herdadas · Admin LR");
-        const list=add("div","roles","");
-        for(const role of inherited)add("span","role inherited",LR_ROLES[role],list);
+      roleChip("lr-admin",panel,"function-parent");
+      const children=add("div","functions-children","",panel);
+      for(const r of ["calendar-admin","registrations-admin","lr-member"]){
+        const row=add("div","function-child-row","",children);
+        const chip=roleChip(r,row,"function-child");
+        if(uniqueRoles.includes(r)){chip.title="Herdada de Admin LR e também atribuída diretamente";chip.setAttribute("aria-label",LR_ROLES[r]+", também atribuída diretamente");add("span","function-direct-dot","",chip).setAttribute("aria-hidden","true");}
+        else {chip.title="Herdada de Admin LR";chip.setAttribute("aria-label",LR_ROLES[r]+", herdada de Admin LR");}
       }
+    }else{
+      for(const r of uniqueRoles.length?uniqueRoles:["viewer"])roleChip(r,panel,"function-parent");
     }
+    let pinned=false, hold, held=false;
+    const show=value=>{panel.hidden=!value;toggle.setAttribute("aria-expanded",String(value));};
+    const clearHold=()=>{clearTimeout(hold);hold=undefined;};
+    group.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse")show(true)});
+    group.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse"&&!pinned)show(false);clearHold()});
+    toggle.addEventListener("pointerdown",e=>{held=false;clearHold();if(e.pointerType!=="mouse")hold=setTimeout(()=>{held=true;pinned=true;show(true)},450);});
+    toggle.addEventListener("pointerup",clearHold);
+    toggle.addEventListener("pointercancel",clearHold);
+    toggle.addEventListener("contextmenu",e=>{e.preventDefault();clearHold();held=true;pinned=true;show(true)});
+    toggle.addEventListener("click",()=>{if(held){held=false;return}pinned=!pinned;show(pinned)});
+    group.addEventListener("keydown",e=>{if(e.key==="Escape"&&!panel.hidden){e.stopPropagation();pinned=false;show(false);toggle.focus()}});
     const links=[];
     if(global||p.roles.includes("calendar-admin"))links.push(["Backoffice Calendário","https://calendar.lampasrunners.pt/admin"]);
     if(global||p.roles.includes("registrations-admin"))links.push(["Backoffice Registrations","https://registrations.lampasrunners.pt/admin"]);
-    if(global)links.push(["Backoffice central","https://admin.lampasrunners.pt/"]);
-    if(global||p.roles.includes("lr-member")||p.roles.includes("calendar-admin"))links.push(["As minhas provas","https://calendar.lampasrunners.pt/profile"]);
+    if(global)links.push(["Admin","https://admin.lampasrunners.pt/"]);
     if(links.length){add("div","caption","Os teus acessos");const list=add("div","links","");for(const [label,href] of links){
       const target=new URL(href);
       const currentPath=location.pathname.replace(/\/+$/,"")||"/";
