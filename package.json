@@ -9,17 +9,20 @@
     "styles",
     "components/header.js",
     "README.md",
-    "BRANDING.md"
+    "BRANDING.md",
+    "components/profile.js"
   ],
   "exports": {
     ".": "./styles/brand.css",
     "./styles.css": "./styles/brand.css",
     "./tokens.css": "./styles/tokens.css",
     "./assets/*": "./assets/*",
-    "./header.js": "./components/header.js"
+    "./header.js": "./components/header.js",
+    "./profile.js": "./components/profile.js"
   },
   "sideEffects": [
     "*.css",
-    "./components/header.js"
+    "./components/header.js",
+    "./components/profile.js"
   ]
 }
