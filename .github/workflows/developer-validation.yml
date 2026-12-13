@@ -1,0 +1,19 @@
+name: Developer independent validation
+on:
+  push:
+    branches: ['lr-developer/**']
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Validate JavaScript and package
+        run: |
+          set -euo pipefail
+          find components -type f -name '*.js' -print0 | xargs -0 -r -n1 node --check
+          npm pack --dry-run --ignore-scripts
