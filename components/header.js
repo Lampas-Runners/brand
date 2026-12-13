@@ -66,9 +66,10 @@ class LampasBrandHeader extends HTMLElement {
       </header>
       <style>
         .identity { display:flex; align-items:center; gap:12px; min-width:0; }
-        @media(max-width:700px) { .identity { gap:7px; } }
+        @media(max-width:700px) { .identity { gap:10px; } }
         @media(max-width:380px) {
-          header,.identity,.brand { gap:4px; }
+          header,.brand { gap:4px; }
+          .identity { gap:7px; }
           .logo { width:30px; height:28px; }
         }
       </style>

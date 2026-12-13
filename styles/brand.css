@@ -118,7 +118,7 @@
     max-inline-size: 10em;
     flex-shrink: 0;
     white-space: normal;
-    padding-left: 9px;
+    padding-left: 12px;
     font-size: 11px;
     line-height: 1.2;
   }
@@ -130,7 +130,7 @@
   .lr-header, .lr-brand-lockup { gap: 5px; }
   .lr-brand-logo { width: 30px; height: 28px; }
   .lr-brand-name { font-size: 12px; }
-  .lr-app-name { padding-left: 5px; font-size: 10px; }
+  .lr-app-name { margin-left: 2px; padding-left: 7px; font-size: 10px; }
 }
 
 /* Shared accordion indicator: the entire section header handles interaction. */
