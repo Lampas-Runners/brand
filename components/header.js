@@ -46,6 +46,8 @@ class LampasBrandHeader extends HTMLElement {
           .logo { width:34px; height:32px; }
           .name { font-size:12px; }
           .app-link { font-size:10px; flex-direction:column; align-items:flex-start; }
+          .app-link:has(> span) { flex-shrink:0; }
+          .identity:has(.app-link > span) .brand { flex-shrink:1; min-width:min-content; white-space:normal; }
           .actions { gap:6px; flex-shrink:0; }
         }
       </style>

@@ -116,6 +116,7 @@
     box-sizing: content-box;
     /* Keep "Comunidade de" together and wrap "Corrida" below it. */
     max-inline-size: 10em;
+    flex-shrink: 0;
     white-space: normal;
     padding-left: 9px;
     font-size: 11px;
