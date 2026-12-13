@@ -1,11 +1,29 @@
 class LampasBrandHeader extends HTMLElement {
+  static observedAttributes = ["app-name"];
+
+  attributeChangedCallback() {
+    if (this.shadowRoot) this.updateAppLabel();
+  }
+
+  updateAppLabel() {
+    const link = this.shadowRoot.querySelector(".app-link");
+    const name = this.getAttribute("app-name") || "";
+    link.setAttribute("aria-label", `${name} — início`);
+    const match = name.trim().match(/^(Comunidade\s+de)\s+(Corrida)$/i);
+    if (!match) {
+      link.textContent = name;
+      return;
+    }
+    const first = document.createElement("span");
+    const second = document.createElement("span");
+    first.textContent = match[1];
+    second.textContent = match[2];
+    link.replaceChildren(first, " ", second);
+  }
+
   connectedCallback() {
     if (this.shadowRoot) return;
     const root = this.attachShadow({ mode: "open" });
-    const appName = this.getAttribute("app-name") || "";
-    const appLabel = appName.trim().replace(/\s+/g, " ") === "Comunidade de Corrida"
-      ? '<span>Comunidade de</span> <span>Corrida</span>'
-      : appName;
     const rootHref = this.getAttribute("root-href") || "https://www.lampasrunners.pt/";
     const homeHref = this.getAttribute("home-href") || "/";
     root.innerHTML = `
@@ -27,7 +45,6 @@ class LampasBrandHeader extends HTMLElement {
           .brand { gap:6px; }
           .logo { width:34px; height:32px; }
           .name { font-size:12px; }
-          .divider { margin:0 5px; }
           .app-link { font-size:10px; flex-direction:column; align-items:flex-start; }
           .actions { gap:6px; flex-shrink:0; }
         }
@@ -39,7 +56,7 @@ class LampasBrandHeader extends HTMLElement {
             <span class="name">Lampas Runners</span>
           </a>
           <span class="divider" aria-hidden="true">|</span>
-          <a class="app-link" href="${homeHref}" aria-label="${appName} — início">${appLabel}</a>
+          <a class="app-link" href="${homeHref}"></a>
         </div>
         <div class="actions"><slot name="actions"></slot></div>
       </header>
@@ -48,6 +65,7 @@ class LampasBrandHeader extends HTMLElement {
         @media(max-width:640px) { .identity { gap:7px; } }
       </style>
     `;
+    this.updateAppLabel();
   }
 }
 
