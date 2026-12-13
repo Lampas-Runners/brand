@@ -3,7 +3,9 @@ class LampasBrandHeader extends HTMLElement {
     if (this.shadowRoot) return;
     const root = this.attachShadow({ mode: "open" });
     const appName = this.getAttribute("app-name") || "";
-    const appLabel = appName === "Comunidade de Corrida" ? "Comunidade de\nCorrida" : appName;
+    const appLabel = appName.trim().replace(/\s+/g, " ") === "Comunidade de Corrida"
+      ? "Comunidade de <span>Corrida</span>"
+      : appName;
     const rootHref = this.getAttribute("root-href") || "https://www.lampasrunners.pt/";
     const homeHref = this.getAttribute("home-href") || "/";
     root.innerHTML = `
@@ -26,8 +28,8 @@ class LampasBrandHeader extends HTMLElement {
           .logo { width:34px; height:32px; }
           .name { font-size:12px; }
           .divider { margin:0 5px; }
-          .app-link { font-size:10px; }
-          :host([app-name="Comunidade de Corrida"]) .app-link { white-space:pre; }
+          .app-link { display:inline-block; font-size:10px; }
+          .app-link span { display:block; }
           .actions { gap:6px; }
         }
       </style>
