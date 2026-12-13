@@ -10,6 +10,7 @@ class LampasBrandHeader extends HTMLElement {
     const name = this.getAttribute("app-name") || "";
     link.setAttribute("aria-label", `${name} — início`);
     const match = name.trim().match(/^(Comunidade\s+de)\s+(Corrida)$/i);
+    this.shadowRoot.querySelector(".identity").classList.toggle("community", Boolean(match));
     if (!match) {
       link.textContent = name;
       return;
@@ -45,9 +46,10 @@ class LampasBrandHeader extends HTMLElement {
           .brand { gap:6px; }
           .logo { width:34px; height:32px; }
           .name { font-size:12px; }
-          .app-link { font-size:10px; flex-direction:column; align-items:flex-start; }
-          .app-link:has(> span) { flex-shrink:0; }
-          .identity:has(.app-link > span) .brand { flex-shrink:1; min-width:min-content; white-space:normal; }
+          .app-link { font-size:10px; }
+          .community { margin-inline-end:4px; }
+          .community .app-link { flex:0 0 auto; flex-direction:column; align-items:flex-start; }
+          .community .brand { flex-shrink:1; min-width:min-content; white-space:normal; }
           .actions { gap:6px; flex-shrink:0; }
         }
       </style>
