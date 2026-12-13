@@ -40,7 +40,7 @@ class LampasBrandHeader extends HTMLElement {
         .app-link:hover { color:var(--lr-color-navy,#172d46); }
         .actions { display:flex; align-items:center; justify-content:flex-end; gap:12px; min-width:0; }
         ::slotted([slot="actions"]) { display:flex; align-items:center; justify-content:flex-end; gap:12px; }
-        @media(max-width:640px) {
+        @media(max-width:700px) {
           header { gap:8px; }
           .brand { gap:6px; }
           .logo { width:34px; height:32px; }
@@ -62,7 +62,11 @@ class LampasBrandHeader extends HTMLElement {
       </header>
       <style>
         .identity { display:flex; align-items:center; gap:12px; min-width:0; }
-        @media(max-width:640px) { .identity { gap:7px; } }
+        @media(max-width:700px) { .identity { gap:7px; } }
+        @media(max-width:380px) {
+          header,.identity,.brand { gap:4px; }
+          .logo { width:30px; height:28px; }
+        }
       </style>
     `;
     this.updateAppLabel();

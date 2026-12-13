@@ -111,8 +111,25 @@
   .lr-header { gap: 12px; }
   .lr-brand-logo { width: 44px; height: 36px; }
   .lr-brand-name { font-size: 13px; }
-  .lr-app-name { padding-left: 9px; font-size: 11px; }
+  .lr-app-name {
+    display: inline-block;
+    box-sizing: content-box;
+    /* Keep "Comunidade de" together and wrap "Corrida" below it. */
+    max-inline-size: 10em;
+    white-space: normal;
+    padding-left: 9px;
+    font-size: 11px;
+    line-height: 1.2;
+  }
+  .lr-header-actions { flex-shrink: 0; }
   .lr-footer { flex-wrap: wrap; }
+}
+
+@media (max-width: 380px) {
+  .lr-header, .lr-brand-lockup { gap: 5px; }
+  .lr-brand-logo { width: 30px; height: 28px; }
+  .lr-brand-name { font-size: 12px; }
+  .lr-app-name { padding-left: 5px; font-size: 10px; }
 }
 
 /* Shared accordion indicator: the entire section header handles interaction. */
