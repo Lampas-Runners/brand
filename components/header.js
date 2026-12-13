@@ -3,7 +3,9 @@ class LampasBrandHeader extends HTMLElement {
     if (this.shadowRoot) return;
     const root = this.attachShadow({ mode: "open" });
     const appName = this.getAttribute("app-name") || "";
-    const appLabel = appName === "Comunidade de Corrida" ? "Comunidade de\nCorrida" : appName;
+    const appLabel = appName.trim().replace(/\s+/g, " ") === "Comunidade de Corrida"
+      ? '<span>Comunidade de</span> <span>Corrida</span>'
+      : appName;
     const rootHref = this.getAttribute("root-href") || "https://www.lampasrunners.pt/";
     const homeHref = this.getAttribute("home-href") || "/";
     root.innerHTML = `
@@ -16,7 +18,7 @@ class LampasBrandHeader extends HTMLElement {
         .logo { display:block; width:43px; height:36px; flex:0 0 auto; overflow:visible; }
         .name { font-family:var(--lr-font-heading,Manrope,sans-serif); font-size:15px; font-weight:800; letter-spacing:0; }
         .divider { color:var(--lr-color-beige-border,#d9cfbd); font-size:19px; }
-        .app-link { gap:0; color:var(--lr-color-gold,#b5965a); font-family:var(--lr-font-heading,Manrope,sans-serif); font-size:12px; font-weight:700; letter-spacing:.6px; }
+        .app-link { gap:0 .25em; color:var(--lr-color-gold,#b5965a); font-family:var(--lr-font-heading,Manrope,sans-serif); font-size:12px; font-weight:700; letter-spacing:.6px; }
         .app-link:hover { color:var(--lr-color-navy,#172d46); }
         .actions { display:flex; align-items:center; justify-content:flex-end; gap:12px; min-width:0; }
         ::slotted([slot="actions"]) { display:flex; align-items:center; justify-content:flex-end; gap:12px; }
@@ -26,9 +28,8 @@ class LampasBrandHeader extends HTMLElement {
           .logo { width:34px; height:32px; }
           .name { font-size:12px; }
           .divider { margin:0 5px; }
-          .app-link { font-size:10px; }
-          :host([app-name="Comunidade de Corrida"]) .app-link { white-space:pre; }
-          .actions { gap:6px; }
+          .app-link { font-size:10px; flex-direction:column; align-items:flex-start; }
+          .actions { gap:6px; flex-shrink:0; }
         }
       </style>
       <header>
