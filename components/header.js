@@ -3,6 +3,7 @@ class LampasBrandHeader extends HTMLElement {
     if (this.shadowRoot) return;
     const root = this.attachShadow({ mode: "open" });
     const appName = this.getAttribute("app-name") || "";
+    const appLabel = appName === "Comunidade de Corrida" ? "Comunidade de\nCorrida" : appName;
     const rootHref = this.getAttribute("root-href") || "https://www.lampasrunners.pt/";
     const homeHref = this.getAttribute("home-href") || "/";
     root.innerHTML = `
@@ -26,6 +27,7 @@ class LampasBrandHeader extends HTMLElement {
           .name { font-size:12px; }
           .divider { margin:0 5px; }
           .app-link { font-size:10px; }
+          :host([app-name="Comunidade de Corrida"]) .app-link { white-space:pre; }
           .actions { gap:6px; }
         }
       </style>
@@ -36,7 +38,7 @@ class LampasBrandHeader extends HTMLElement {
             <span class="name">Lampas Runners</span>
           </a>
           <span class="divider" aria-hidden="true">|</span>
-          <a class="app-link" href="${homeHref}" aria-label="${appName} — início">${appName}</a>
+          <a class="app-link" href="${homeHref}" aria-label="${appName} — início">${appLabel}</a>
         </div>
         <div class="actions"><slot name="actions"></slot></div>
       </header>
