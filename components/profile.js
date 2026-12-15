@@ -135,17 +135,9 @@ class LampasProfileMenu extends HTMLElement {
     }else{
       for(const r of uniqueRoles.length?uniqueRoles:["viewer"])roleChip(r,panel,"function-parent");
     }
-    let pinned=false, hold, held=false;
     const show=value=>{panel.hidden=!value;toggle.setAttribute("aria-expanded",String(value));};
-    const clearHold=()=>{clearTimeout(hold);hold=undefined;};
-    group.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse")show(true)});
-    group.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse"&&!pinned)show(false);clearHold()});
-    toggle.addEventListener("pointerdown",e=>{held=false;clearHold();if(e.pointerType!=="mouse")hold=setTimeout(()=>{held=true;pinned=true;show(true)},450);});
-    toggle.addEventListener("pointerup",clearHold);
-    toggle.addEventListener("pointercancel",clearHold);
-    toggle.addEventListener("contextmenu",e=>{e.preventDefault();clearHold();held=true;pinned=true;show(true)});
-    toggle.addEventListener("click",()=>{if(held){held=false;return}pinned=!pinned;show(pinned)});
-    group.addEventListener("keydown",e=>{if(e.key==="Escape"&&!panel.hidden){e.stopPropagation();pinned=false;show(false);toggle.focus()}});
+    toggle.addEventListener("click",()=>show(panel.hidden));
+    group.addEventListener("keydown",e=>{if(e.key==="Escape"&&!panel.hidden){e.stopPropagation();show(false);toggle.focus()}});
     const links=[];
     if(global||p.roles.includes("calendar-admin"))links.push(["Calendário","https://calendar.lampasrunners.pt/admin"]);
     if(global||p.roles.includes("registrations-admin"))links.push(["Inscrições","https://registrations.lampasrunners.pt/admin"]);
