@@ -58,3 +58,7 @@ No site institucional, o nome da aplicação é `Comunidade de Corrida`. No Cale
 ## Preferências de secção
 
 Importar `@lampas-runners/brand/section-preferences.js` ou o asset estático equivalente. O elemento `lr-section-preferences` recebe a propriedade `model` com `label`, `description`, `disabled`, `busy`, `error` e `fields` (cada campo inclui `name`, `type` checkbox/radio/select, `label`, `value` e, para radio/select, `options` com label/value). Emite `preference-change` com `detail: {name,value}`; o nome `reset` solicita reposição dos defaults da aplicação. O componente não acede à rede nem persiste dados. O consumidor atualiza o model com os valores confirmados. O Shadow DOM e o Popover API isolam os estilos e o posicionamento. Para assets estáticos, copiar o ficheiro integral da revisão Brand usada.
+
+## Menu transversal de ferramentas
+
+O cabeçalho inclui automaticamente `lr-tools-menu`, com o catálogo de destinos públicos, ícones e estilos definidos no Brand. O destino corrente é identificado pelo domínio. As ferramentas de administração continuam no menu de perfil, com as permissões existentes. O menu público não consulta nem modifica autenticação. Os consumidores devem atualizar o pacote versionado ou copiar integralmente `components/header.js` para o asset estático correspondente.
