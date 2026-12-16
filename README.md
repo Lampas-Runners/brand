@@ -62,3 +62,19 @@ Importar `@lampas-runners/brand/section-preferences.js` ou o asset estático equ
 ## Menu transversal de ferramentas
 
 O cabeçalho inclui automaticamente `lr-tools-menu`, com o catálogo de destinos públicos, ícones e estilos definidos no Brand. O destino corrente é identificado pelo domínio. As ferramentas de administração continuam no menu de perfil, com as permissões existentes. O menu público não consulta nem modifica autenticação. Os consumidores devem atualizar o pacote versionado ou copiar integralmente `components/header.js` para o asset estático correspondente.
+
+## Layout e hero de dashboards
+
+A página usa `lr-page` no body e `lr-container` para alinhar cabeçalho, conteúdo e rodapé. O hero de dashboard (Calendar como referência) é um componente CSS sem dependência de framework:
+
+```html
+<section class="lr-page-hero">
+  <div>
+    <p class="lr-eyebrow">DASHBOARD DE INSCRIÇÕES</p>
+    <h1>Provas e <span class="lr-accent">inscrições.</span></h1>
+    <p class="lr-intro-copy">Acompanhamento de inscrições · Lap2Go e Trilho Perdido.</p>
+  </div>
+</section>
+```
+
+Usar `lr-dashboard-content` para separar a área funcional do hero e `lr-surface` para painéis comuns. `lr-dashboard` é o adaptador de tema para os dashboards HTML existentes; os estilos de domínio e estados específicos permanecem na aplicação. O WWW mantém o seu hero institucional e usa a mesma fundação de página, tokens e contentor. Para distribuição estática, copiar `styles/brand.css` e `styles/tokens.css` integralmente da mesma revisão.

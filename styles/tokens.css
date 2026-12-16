@@ -10,6 +10,10 @@
   --lr-color-text: #172d46;
   --lr-color-muted: #687484;
   --lr-color-white: #ffffff;
+  --lr-color-body-copy: #596779;
+  --lr-color-navy-deep: #102238;
+  --lr-color-beige-soft: #e9dfce;
+  --lr-color-success: #47745b;
 
   /* Typography */
   --lr-font-heading: "Manrope", sans-serif;
@@ -19,6 +23,13 @@
   --lr-content-width: 1440px;
   --lr-page-gutter: 24px;
   --lr-header-height: 76px;
+  --lr-hero-padding-top: 76px;
+  --lr-hero-padding-bottom: 64px;
+  --lr-hero-copy-width: 560px;
+  --lr-space-4: 16px;
+  --lr-space-6: 24px;
+  --lr-dashboard-radius: 9px;
+  --lr-dashboard-shadow: 0 5px 16px #172d4607;
 
   /* Shape and elevation */
   --lr-radius-sm: 8px;
@@ -28,9 +39,16 @@
   --lr-shadow-card: 0 12px 30px rgb(23 45 70 / 6%);
 }
 
+@media (max-width: 760px) {
+  :root {
+    --lr-hero-padding-top: 58px;
+    --lr-hero-padding-bottom: 48px;
+    --lr-page-gutter: 16px;
+  }
+}
+
 @media (max-width: 700px) {
   :root {
-    --lr-page-gutter: 16px;
     --lr-header-height: 72px;
   }
 }

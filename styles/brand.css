@@ -1,5 +1,5 @@
 @import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap");
-@import "./tokens.css";
+@import "./tokens.css?v=1.3.0";
 
 :root {
   color-scheme: light;
@@ -151,3 +151,109 @@
   margin-inline-start: auto;
   user-select: none;
 }
+
+/* Application foundation. The institutional hero is deliberately independent. */
+.lr-page {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: var(--lr-color-beige);
+  color: var(--lr-color-text);
+  font-family: var(--lr-font-body);
+  -webkit-font-smoothing: antialiased;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+.lr-page, .lr-page * { box-sizing: border-box; }
+.lr-page :where(button, input, select, textarea) { font-family: inherit; }
+.lr-page-header lr-brand-header, lr-brand-header, lr-brand-footer { display: block; }
+.lr-page-footer { margin-top: var(--lr-space-6); }
+
+/* Dashboard page hero — the Calendar is the visual reference. */
+.lr-page-hero {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding-block: var(--lr-hero-padding-top) var(--lr-hero-padding-bottom);
+}
+.lr-page-hero .lr-eyebrow {
+  margin: 1em 0;
+  color: var(--lr-color-gold);
+  font: 700 10px var(--lr-font-body);
+  letter-spacing: 2px;
+}
+.lr-page-hero h1 {
+  margin: 17px 0;
+  color: var(--lr-color-text);
+  font: 800 clamp(44px, 7vw, 72px)/1.02 var(--lr-font-heading);
+  letter-spacing: -3px;
+  overflow-wrap: anywhere;
+}
+.lr-page-hero h1 .lr-accent { color: var(--lr-color-gold); }
+.lr-page-hero .lr-intro-copy {
+  max-width: var(--lr-hero-copy-width);
+  margin: 1em 0;
+  color: var(--lr-color-body-copy);
+  font: 400 16px/1.7 var(--lr-font-body);
+}
+@media (max-width: 420px) {
+  .lr-page-hero h1 { letter-spacing: -2px; }
+}
+.lr-dashboard-content {
+  border-top: var(--lr-border);
+  padding-block: 38px 70px;
+}
+.lr-surface {
+  background: var(--lr-color-beige-light);
+  border: var(--lr-border);
+  border-radius: var(--lr-dashboard-radius);
+  box-shadow: var(--lr-dashboard-shadow);
+}
+
+/* Adapter for existing dashboard markup. Functional layout and state stay local.
+   Specific state styles (e.g. selected, destructive, warning) remain app-owned. */
+.lr-dashboard {
+  --bg: var(--lr-color-beige);
+  --panel: var(--lr-color-beige-light);
+  --panel2: var(--lr-color-white);
+  --line: var(--lr-color-beige-border);
+  --muted: var(--lr-color-muted);
+  --accent: var(--lr-color-navy);
+  --green: #28785e;
+}
+:where(.lr-dashboard) :is(h1,h2,h3,.event-title,.section-heading h2) {
+  font-family: var(--lr-font-heading) !important;
+  color: var(--lr-color-text) !important;
+}
+.lr-dashboard :where(p,.muted,label,.message) { color: var(--lr-color-muted); }
+.lr-dashboard :where(a) { color: var(--lr-color-navy); }
+:where(.lr-dashboard) :is(.panel,.card,.event-card,.analytics-card,.ntfy-modal) {
+  background: var(--lr-color-beige-light) !important;
+  border-color: var(--lr-color-beige-border) !important;
+  color: var(--lr-color-text) !important;
+  border-radius: var(--lr-dashboard-radius) !important;
+  box-shadow: var(--lr-dashboard-shadow);
+}
+:where(.lr-dashboard) button {
+  background: var(--lr-color-navy) !important;
+  color: var(--lr-color-beige-light) !important;
+  border: 1px solid var(--lr-color-navy) !important;
+  border-radius: 999px !important;
+  font-family: var(--lr-font-body);
+}
+:where(.lr-dashboard) button.secondary {
+  background: transparent !important;
+  color: var(--lr-color-navy) !important;
+  border-color: var(--lr-color-beige-border) !important;
+}
+:where(.lr-dashboard) :is(input,select,textarea,.dimension-search,.dimension-menu) {
+  background: var(--lr-color-white) !important;
+  color: var(--lr-color-text) !important;
+  border-color: var(--lr-color-beige-border) !important;
+}
+:where(.lr-dashboard) :is(th,.section-nav,.infra-panel,.event-controls,.event-details,.manage-chevron,.profile-dropdown) {
+  background: var(--lr-color-beige) !important;
+  color: var(--lr-color-text) !important;
+  border-color: var(--lr-color-beige-border) !important;
+}
+:where(.lr-dashboard) th { background: #e9e1d3 !important; }
