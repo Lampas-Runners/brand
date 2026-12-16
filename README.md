@@ -78,3 +78,5 @@ A página usa `lr-page` no body e `lr-container` para alinhar cabeçalho, conte�
 ```
 
 Usar `lr-dashboard-content` para separar a área funcional do hero e `lr-surface` para painéis comuns. `lr-dashboard` é o adaptador de tema para os dashboards HTML existentes; os estilos de domínio e estados específicos permanecem na aplicação. O WWW mantém o seu hero institucional e usa a mesma fundação de página, tokens e contentor. Para distribuição estática, copiar `styles/brand.css` e `styles/tokens.css` integralmente da mesma revisão.
+
+**Distribuição:** manter `@import "./tokens.css"` sem parâmetros de versão, para que Vite/Astro incorporem os tokens no CSS final. A versão é controlada pelo pacote e pelo hash do asset compilado.
