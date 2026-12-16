@@ -16,7 +16,7 @@ jobs:
         with:
           node-version: '24'
       - name: Test shared profile menu interaction
-        run: node --test tests/profile-functions.test.mjs
+        run: node --test tests/*.test.mjs
       - name: Validate JavaScript and package
         run: |
           set -euo pipefail

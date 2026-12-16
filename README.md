@@ -54,3 +54,7 @@ No site institucional, o nome da aplicação é `Comunidade de Corrida`. No Cale
 - Cada aplicação mantém a sua lógica funcional e injeta as ações na área `actions`.
 - Não criar variantes de componentes por framework.
 - As aplicações devem atualizar a dependência quando uma nova versão do design system for validada.
+
+## Preferências de secção
+
+Importar `@lampas-runners/brand/section-preferences.js` ou o asset estático equivalente. O elemento `lr-section-preferences` recebe a propriedade `model` com `label`, `description`, `disabled`, `busy`, `error` e `fields` (cada campo inclui `name`, `type` checkbox/radio/select, `label`, `value` e, para radio/select, `options` com label/value). Emite `preference-change` com `detail: {name,value}`; o nome `reset` solicita reposição dos defaults da aplicação. O componente não acede à rede nem persiste dados. O consumidor atualiza o model com os valores confirmados. O Shadow DOM e o Popover API isolam os estilos e o posicionamento. Para assets estáticos, copiar o ficheiro integral da revisão Brand usada.

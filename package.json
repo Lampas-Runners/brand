@@ -1,6 +1,6 @@
 {
   "name": "@lampas-runners/brand",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Design System oficial das aplicações Lampas Runners",
   "license": "UNLICENSED",
   "type": "module",
@@ -10,7 +10,8 @@
     "components/header.js",
     "README.md",
     "BRANDING.md",
-    "components/profile.js"
+    "components/profile.js",
+    "components/section-preferences.js"
   ],
   "exports": {
     ".": "./styles/brand.css",
@@ -18,11 +19,13 @@
     "./tokens.css": "./styles/tokens.css",
     "./assets/*": "./assets/*",
     "./header.js": "./components/header.js",
-    "./profile.js": "./components/profile.js"
+    "./profile.js": "./components/profile.js",
+    "./section-preferences.js": "./components/section-preferences.js"
   },
   "sideEffects": [
     "*.css",
     "./components/header.js",
-    "./components/profile.js"
+    "./components/profile.js",
+    "./components/section-preferences.js"
   ]
 }
