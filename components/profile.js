@@ -1,6 +1,5 @@
 /* Lampas Runners shared account menu. Authorization remains server-side in each application. */
-const LR_PROFILE = "https://calendar.lampasrunners.pt/api/v1/auth/profile";
-const LR_CALENDAR = "https://calendar.lampasrunners.pt";
+const LR_PROFILE = "https://admin.lampasrunners.pt/auth/profile";
 const LR_ROLES = {
   "lr-member": "Membro LR",
   "calendar-admin": "Admin Calendário",
@@ -45,22 +44,33 @@ class LampasProfileMenu extends HTMLElement {
   }
   close(){this.menu.hidden=true;this.button.setAttribute("aria-expanded","false");this.menu.querySelector(".functions-detail")?.setAttribute("hidden","");this.menu.querySelector(".functions-toggle")?.setAttribute("aria-expanded","false")}
   login(silent){
-    const target=new URL("/",LR_CALENDAR);
-    target.searchParams.set("lr_profile_login","1");
-    target.searchParams.set("return_to",location.href);
-    if(silent)target.searchParams.set("silent","1");
-    location.assign(target.href);
+    if(this.loginPending)return;
+    this.loginPending=true;
+    const form=document.createElement("form");
+    form.method="post";form.action=LR_PROFILE+"/start";
+    const target=new URL(location.href);
+    for(const key of ["lr_profile_result","sso_checked","auth_error","logged_out"])target.searchParams.delete(key);
+    for(const [name,value] of Object.entries({return_to:target.href,silent:silent?"1":"0"})){
+      const field=document.createElement("input");field.type="hidden";field.name=name;field.value=value;form.append(field);
+    }
+    document.body.append(form);form.submit();
   }
   async refresh(initial=false){
     if(this.busy||this.savingName||document.hidden)return;
-    this.busy=true;
+    this.busy=true;const revision=this.revision;
     try{
       const response=await fetch(LR_PROFILE,{credentials:"include",cache:"no-store"});
       if(!response.ok)return;
       const data=await response.json();
       const p=data.authenticated===true?{name:String(data.name||"Membro"),originalName:String(data.original_name||data.name||"Membro"),displayName:typeof data.display_name==="string"?data.display_name:"",email:String(data.email||""),roles:Array.isArray(data.roles)?data.roles.filter(r=>Object.hasOwn(LR_ROLES,r)):[]}:null;
-      if(JSON.stringify(p)!==JSON.stringify(this.profile)){this.profile=p;this.render()}
-      if(initial&&!p&&!this.skipSilent&&location.origin!==LR_CALENDAR&&this.hasAttribute("auto-sso")&&!sessionStorage.getItem("lr_profile_sso_attempted")){
+      if(this.savingName||revision!==this.revision)return;
+      if(JSON.stringify(p)!==JSON.stringify(this.profile)){
+        const changed=p&&this.profile&&p.name!==this.profile.name;
+        this.profile=p;this.render();
+        if(changed)window.dispatchEvent(new Event("lr-profile-name-changed"));
+      }
+      if(p)sessionStorage.removeItem("lr_profile_sso_attempted");
+      if(initial&&!p&&!this.skipSilent&&this.hasAttribute("auto-sso")&&!sessionStorage.getItem("lr_profile_sso_attempted")){
         sessionStorage.setItem("lr_profile_sso_attempted","1");this.login(true);
       }
     }catch{/* Profile service outage never grants access or destroys a valid app session. */}
@@ -100,7 +110,7 @@ class LampasProfileMenu extends HTMLElement {
     form.addEventListener("keydown",event=>{if(event.key==="Escape"&&!this.savingName){event.stopPropagation();setEditing(false);edit.focus()}});
     form.addEventListener("submit",async event=>{
       event.preventDefault();if(this.savingName)return;
-      this.savingName=true;save.disabled=true;cancel.disabled=true;input.disabled=true;feedback.textContent="";feedback.hidden=true;
+      this.revision=(this.revision||0)+1;this.savingName=true;save.disabled=true;cancel.disabled=true;input.disabled=true;feedback.textContent="";feedback.hidden=true;
       try{
         const response=await fetch(LR_PROFILE+"/display-name",{method:"POST",credentials:"include",cache:"no-store",body:new URLSearchParams({display_name:input.value})});
         const data=await response.json();
