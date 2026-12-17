@@ -179,7 +179,10 @@ class LampasProfileMenu extends HTMLElement {
             const response=await fetch(LR_PROFILE+path,{method:"POST",credentials:"include",cache:"no-store",body:new URLSearchParams(fields)});
             if(!response.ok){
               if(response.status===401)throw Error("A sessão terminou. Inicia sessão novamente para verificar o estado da conta.");
-              if(response.status===403||response.status===409)throw Error("Não foi possível autorizar a eliminação desta conta.");
+              if(response.status===403||response.status===409){
+                const error=await response.json().catch(()=>null);
+                throw Error(typeof error?.detail==="string"?error.detail:"Não foi possível autorizar a eliminação desta conta.");
+              }
               throw Error("Não foi possível concluir a eliminação. Podes tentar novamente.");
             }
             return response.json();
