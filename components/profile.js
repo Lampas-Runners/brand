@@ -67,6 +67,7 @@ class LampasProfileMenu extends HTMLElement {
       if(JSON.stringify(p)!==JSON.stringify(this.profile)){
         const changed=p&&this.profile&&p.name!==this.profile.name;
         this.profile=p;this.render();
+        window.dispatchEvent(new CustomEvent("lr-profile-session-changed",{detail:{authenticated:Boolean(p),roles:p?.roles||[]}}));
         if(changed)window.dispatchEvent(new Event("lr-profile-name-changed"));
       }
       if(p)sessionStorage.removeItem("lr_profile_sso_attempted");
