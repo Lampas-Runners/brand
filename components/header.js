@@ -125,8 +125,10 @@ class LampasNotifications extends HTMLElement {
     this.onSession=e=>{
       this.generation++;
       this.ticket=null;this.countAt=0;this.items=[];this.next=null;this.render();
-      this.hidden=true;
       this.session=e.detail?.authenticated===true;
+      this.badge.hidden=true;
+      if(!this.session)this.clearBell();
+      else if(!this.hasAttribute("resume-session-ui"))this.hidden=true;
       this.close();
       if(this.session)void this.refreshCount();
     };
@@ -140,6 +142,10 @@ class LampasNotifications extends HTMLElement {
     };
   }
   connectedCallback(){
+    if(this.hasAttribute("resume-session-ui")){
+      this.bell.disabled=true;
+      try{this.hidden=Number(sessionStorage.getItem("lr_notification_bell_seen"))<=Date.now();}catch{}
+    }
     window.addEventListener("focus",this.onFocus);
     window.addEventListener("resize",this.onResize);
     document.addEventListener("visibilitychange",this.onFocus);
@@ -167,12 +173,19 @@ class LampasNotifications extends HTMLElement {
     this.panel.style.top=Math.max(8,r.bottom+8)+"px";
     this.panel.style.maxHeight="calc(100dvh - "+Math.max(16,r.bottom+16)+"px)";
   }
+  clearBell(){
+    this.ticket=null;this.hidden=true;this.badge.hidden=true;this.close();
+    if(this.hasAttribute("resume-session-ui")){
+      this.bell.disabled=true;
+      try{sessionStorage.removeItem("lr_notification_bell_seen");}catch{}
+    }
+  }
   async getTicket(generation){
     if(this.ticket?.until>Date.now())return this.ticket.value;
     const r=await fetch(ticketEndpoint,{method:"POST",body:new URLSearchParams({request:"token"}),
       credentials:"include",cache:"no-store",redirect:"error",signal:AbortSignal.timeout(6000)});
     if(generation!==this.generation)throw Error("Session unavailable");
-    if(r.status===401||r.status===403){this.ticket=null;this.hidden=true;this.close();}
+    if(r.status===401||r.status===403)this.clearBell();
     if(!r.ok)throw Error("Session unavailable");
     const {token,expires_in:ttl}=await r.json();
     if(typeof token!=="string"||!Number.isFinite(ttl)||generation!==this.generation)throw Error("Invalid session");
@@ -188,12 +201,12 @@ class LampasNotifications extends HTMLElement {
       body:body?JSON.stringify(body):undefined,credentials:"omit",cache:"no-store",
       keepalive:Boolean(body),redirect:"error",signal:AbortSignal.timeout(timeout)});
     if(generation!==this.generation)throw Error("Session changed");
-    if(r.status===401||r.status===403){this.ticket=null;this.hidden=true;this.close();}
+    if(r.status===401||r.status===403)this.clearBell();
     if(!r.ok)throw Error("Notifications unavailable");
     return r.json();
   }
   async refreshCount(force=false){
-    if(this.session===false||(!force&&Date.now()-this.countAt<15000))return;
+    if(this.session===false||(this.hasAttribute("resume-session-ui")&&this.session!==true)||(!force&&Date.now()-this.countAt<15000))return;
     this.countAt=Date.now();
     try{
       const data=await this.request("/v1/unread");
@@ -201,7 +214,10 @@ class LampasNotifications extends HTMLElement {
       this.unread=count;this.badge.hidden=!count;
       this.badge.textContent=count>99?"99+":String(count);
       this.bell.setAttribute("aria-label",count?"Notificações: "+count+" por ler":"Notificações");
-      this.hidden=false;
+      this.hidden=false;this.bell.disabled=false;
+      if(this.hasAttribute("resume-session-ui")){
+        try{sessionStorage.setItem("lr_notification_bell_seen",String(Date.now()+1800000));}catch{}
+      }
     }catch{/* Leave the shared header and session alone if the service is not available. */}
   }
   say(value){this.status.textContent=value;this.status.hidden=!value;}
@@ -317,7 +333,7 @@ class LampasBrandHeader extends HTMLElement {
           <span class="divider" aria-hidden="true">|</span>
           <a class="app-link" href="${homeHref}"></a>
         </div>
-        <div class="actions"><lr-tools-menu></lr-tools-menu><lr-notifications></lr-notifications><slot name="actions"></slot></div>
+        <div class="actions"><lr-tools-menu></lr-tools-menu><lr-notifications ${this.hasAttribute("resume-session-ui")?"resume-session-ui":""}></lr-notifications><slot name="actions"></slot></div>
       </header>
       <style>
         .identity { display:flex; align-items:center; gap:12px; min-width:0; }
