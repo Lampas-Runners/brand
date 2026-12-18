@@ -50,6 +50,193 @@ class LampasToolsMenu extends HTMLElement {
 }
 if(!customElements.get("lr-tools-menu"))customElements.define("lr-tools-menu",LampasToolsMenu);
 
+
+const notificationOrigin = "https://notifications.lampasrunners.pt";
+const ticketEndpoint = "https://admin.lampasrunners.pt/auth/profile/notifications-token";
+const notificationDestinations = new Set(["www", "calendar", "registrations", "admin"]
+  .map(app => "https://" + app + ".lampasrunners.pt"));
+
+class LampasNotifications extends HTMLElement {
+  constructor() {
+    super();
+    this.hidden = true;
+    this.generation = 0;
+    this.ticket = null;
+    this.items = [];
+    this.countAt = 0;
+    this.attachShadow({mode:"open"}).innerHTML = `
+      <style>
+        :host{display:inline-flex;flex:0 0 auto;color:var(--lr-color-navy,#08294b);font:400 13px var(--lr-font-body,system-ui,sans-serif)}
+        :host([hidden]),[hidden]{display:none!important}
+        *{box-sizing:border-box}
+        button,a{font:inherit}
+        button{cursor:pointer}
+        a:focus-visible,button:focus-visible{outline:2px solid #2165a4;outline-offset:3px}
+        .bell{position:relative;display:grid;place-items:center;background:var(--lr-color-beige-light,#fbf8f1);border:1px solid var(--lr-color-beige-border,#d9cfbd);color:inherit;width:42px;height:42px;padding:0;border-radius:50%}
+        .badge{position:absolute;top:-3px;right:-4px;min-width:17px;height:17px;padding:0 3px;border-radius:12px;background:#2165a4;color:white;font-size:10px;font-weight:800;line-height:17px}
+        .panel{position:fixed;inset:auto;margin:0;width:min(410px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto;overscroll-behavior:contain;color:inherit;background:var(--lr-color-beige-light,#fbf8f1);border:1px solid var(--lr-color-beige-border,#d9cfbd);border-radius:13px;box-shadow:0 14px 35px #08294b24;padding:13px 15px}
+        .heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 8px}
+        h2{margin:0;font-size:17px;font-weight:800}
+        .action{border:0;background:transparent;color:inherit;text-decoration:underline;font-weight:650;padding:7px;min-height:34px}
+        .items{display:grid;margin:0;padding:0;list-style:none}
+        li{border-top:1px solid var(--lr-color-beige-border,#d9cfbd)}
+        .item{display:grid;grid-template-columns:24px minmax(0,1fr) 8px;align-items:start;gap:8px;color:inherit;text-decoration:none;padding:11px 3px;overflow-wrap:anywhere}
+        .item:hover{text-decoration:underline}.item span{display:block}.detail,.status{color:#576575}.status{margin:10px 0}
+        .dot{margin-top:5px;width:8px;height:8px;background:#2165a4;border-radius:50%}
+        .footer{text-align:center;border-top:1px solid var(--lr-color-beige-border,#d9cfbd);margin-top:3px}
+        @media(max-width:640px){.bell{width:37px;height:37px}}
+      </style>
+      <button class="bell" type="button" aria-label="Notificações" aria-expanded="false" aria-controls="lr-notifications-panel">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0"/></svg>
+        <span class="badge" hidden aria-hidden="true"></span>
+      </button>
+      <section id="lr-notifications-panel" class="panel" popover aria-labelledby="lr-notifications-title">
+        <header class="heading"><h2 id="lr-notifications-title">Notificações</h2><button class="action all" type="button" hidden>Marcar todas como lidas</button></header>
+        <p class="status" role="status" hidden></p><ul class="items"></ul><div class="footer"><button class="action older" type="button" hidden>Ver anteriores</button></div>
+      </section>`;
+    const root=this.shadowRoot;
+    this.bell=root.querySelector(".bell");
+    this.panel=root.querySelector(".panel");
+    this.badge=root.querySelector(".badge");
+    this.status=root.querySelector(".status");
+    this.list=root.querySelector(".items");
+    this.all=root.querySelector(".all");
+    this.older=root.querySelector(".older");
+    this.bell.addEventListener("click",()=>{
+      if(this.panel.matches(":popover-open")){this.panel.hidePopover();return;}
+      this.panel.showPopover();this.place();this.bell.setAttribute("aria-expanded","true");
+      void this.load();
+    });
+    this.panel.addEventListener("toggle",e=>{
+      this.bell.setAttribute("aria-expanded",String(e.newState==="open"));
+    });
+    this.all.addEventListener("click",async()=>{
+      if(!this.items.length||this.all.disabled)return;
+      this.all.disabled=true;
+      try{await this.mark(this.items[0].id,true);await this.load();}
+      catch{this.say("Não foi possível marcar os avisos como lidos.");}
+      finally{this.all.disabled=false;}
+    });
+    this.older.addEventListener("click",()=>void this.load(true));
+    this.onFocus=()=>{if(!document.hidden){void this.refreshCount();this.place();}};
+    this.onSession=e=>{
+      this.generation++;
+      this.ticket=null;this.countAt=0;this.items=[];this.next=null;this.render();
+      this.hidden=true;
+      this.session=e.detail?.authenticated===true;
+      if(this.panel.matches(":popover-open"))this.panel.hidePopover();
+      if(this.session)void this.refreshCount();
+    };
+    this.onResize=()=>this.place();
+  }
+  connectedCallback(){
+    window.addEventListener("focus",this.onFocus);
+    window.addEventListener("resize",this.onResize);
+    document.addEventListener("visibilitychange",this.onFocus);
+    window.addEventListener("lr-profile-session-changed",this.onSession);
+    this.timer=window.setInterval(this.onFocus,60000);
+    this.onFocus();
+  }
+  disconnectedCallback(){
+    window.removeEventListener("focus",this.onFocus);
+    window.removeEventListener("resize",this.onResize);
+    document.removeEventListener("visibilitychange",this.onFocus);
+    window.removeEventListener("lr-profile-session-changed",this.onSession);
+    clearInterval(this.timer);
+    this.generation++;
+  }
+  place(){
+    if(!this.panel.matches(":popover-open"))return;
+    const r=this.bell.getBoundingClientRect();
+    const w=this.panel.getBoundingClientRect().width;
+    this.panel.style.left=Math.max(8,Math.min(r.right-w,innerWidth-w-8))+"px";
+    this.panel.style.top=Math.max(8,r.bottom+8)+"px";
+    this.panel.style.maxHeight="calc(100dvh - "+Math.max(16,r.bottom+16)+"px)";
+  }
+  async getTicket(generation){
+    if(this.ticket?.until>Date.now())return this.ticket.value;
+    const r=await fetch(ticketEndpoint,{method:"POST",body:new URLSearchParams({request:"token"}),
+      credentials:"include",cache:"no-store",redirect:"error",signal:AbortSignal.timeout(6000)});
+    if(!r.ok||generation!==this.generation)throw Error("Session unavailable");
+    const {token,expires_in:ttl}=await r.json();
+    if(typeof token!=="string"||!Number.isFinite(ttl)||generation!==this.generation)throw Error("Invalid session");
+    this.ticket={value:token,until:Date.now()+Math.max(0,ttl-10)*1000};
+    return token;
+  }
+  async request(path,body,timeout=6000){
+    const generation=this.generation;
+    const token=await this.getTicket(generation);
+    const headers={Authorization:"Bearer "+token};
+    if(body)headers["Content-Type"]="application/json";
+    const r=await fetch(notificationOrigin+path,{method:body?"POST":"GET",headers,
+      body:body?JSON.stringify(body):undefined,credentials:"omit",cache:"no-store",
+      keepalive:Boolean(body),redirect:"error",signal:AbortSignal.timeout(timeout)});
+    if(generation!==this.generation)throw Error("Session changed");
+    if(r.status===401){this.ticket=null;this.hidden=true;}
+    if(!r.ok)throw Error("Notifications unavailable");
+    return r.json();
+  }
+  async refreshCount(force=false){
+    if(this.session===false||(!force&&Date.now()-this.countAt<15000))return;
+    this.countAt=Date.now();
+    try{
+      const data=await this.request("/v1/unread");
+      const count=Math.max(0,Number(data.unread)||0);
+      this.unread=count;this.badge.hidden=!count;
+      this.badge.textContent=count>99?"99+":String(count);
+      this.bell.setAttribute("aria-label",count?"Notificações: "+count+" por ler":"Notificações");
+      this.hidden=false;
+    }catch{/* Leave the shared header and session alone if the service is not available. */}
+  }
+  say(value){this.status.textContent=value;this.status.hidden=!value;}
+  async load(older=false){
+    if(this.loading||(older&&!this.next))return;
+    this.loading=true;this.older.disabled=true;
+    const generation=this.generation;
+    if(!older)this.say("A carregar…");
+    try{
+      const page=await this.request("/v1/inbox"+(older?"?before="+encodeURIComponent(this.next):""));
+      if(generation!==this.generation)return;
+      this.items=older?[...this.items,...page.items]:page.items;
+      this.next=page.next;
+      this.render();this.say(this.items.length?"":"Ainda não tens notificações.");
+      this.place();void this.refreshCount(true);
+    }catch{if(generation===this.generation)this.say("Não foi possível carregar as notificações.");}
+    finally{this.loading=false;this.older.disabled=false;}
+  }
+  async mark(id,through=false,timeout=6000){await this.request("/v1/read",{id,through},timeout);}
+  render(){
+    this.list.replaceChildren();
+    this.all.hidden=!this.items.some(item=>!item.read_at);
+    this.older.hidden=!this.next;
+    const icons={"membership.joined":"◉","proposal.approved":"✓","proposal.rejected":"×",
+      "race.cancelled":"×","training.cancelled":"×"};
+    for(const item of this.items){
+      let url;
+      try{url=new URL(item.href);if(!notificationDestinations.has(url.origin)||url.username||url.password)continue;}
+      catch{continue;}
+      const row=document.createElement("li"), link=document.createElement("a");
+      link.className="item";link.href=url.href;
+      const icon=document.createElement("span");icon.textContent=icons[item.kind]||"•";icon.setAttribute("aria-hidden","true");
+      const text=document.createElement("span"),title=document.createElement("strong"),detail=document.createElement("span");
+      title.textContent=item.title;detail.className="detail";detail.textContent=item.detail;
+      text.append(title,detail);link.append(icon,text);
+      if(!item.read_at){
+        link.setAttribute("aria-label",item.title+": "+item.detail+" (não lida)");
+        const dot=document.createElement("span");dot.className="dot";dot.setAttribute("aria-hidden","true");link.append(dot);
+        link.addEventListener("click",async e=>{
+          if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey){void this.mark(item.id).catch(()=>{});return;}
+          e.preventDefault();
+          try{await this.mark(item.id,false,900);}catch{/* Navigation still works. */}
+          location.assign(url.href);
+        });
+      }
+      row.append(link);this.list.append(row);
+    }
+  }
+}
+if(!customElements.get("lr-notifications"))customElements.define("lr-notifications",LampasNotifications);
+
 class LampasBrandHeader extends HTMLElement {
   static observedAttributes = ["app-name"];
 
@@ -114,7 +301,7 @@ class LampasBrandHeader extends HTMLElement {
           <span class="divider" aria-hidden="true">|</span>
           <a class="app-link" href="${homeHref}"></a>
         </div>
-        <div class="actions"><lr-tools-menu></lr-tools-menu><slot name="actions"></slot></div>
+        <div class="actions"><lr-tools-menu></lr-tools-menu><lr-notifications></lr-notifications><slot name="actions"></slot></div>
       </header>
       <style>
         .identity { display:flex; align-items:center; gap:12px; min-width:0; }
