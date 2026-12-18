@@ -104,8 +104,9 @@ class LampasNotifications extends HTMLElement {
     this.list=root.querySelector(".items");
     this.all=root.querySelector(".all");
     this.older=root.querySelector(".older");
+    this.close=()=>{if(this.panel.matches(":popover-open"))this.panel.hidePopover();this.bell.setAttribute("aria-expanded","false");};
     this.bell.addEventListener("click",()=>{
-      if(this.panel.matches(":popover-open")){this.panel.hidePopover();return;}
+      if(this.panel.matches(":popover-open")){this.close();return;}
       this.panel.showPopover();this.place();this.bell.setAttribute("aria-expanded","true");
       void this.load();
     });
@@ -126,16 +127,16 @@ class LampasNotifications extends HTMLElement {
       this.ticket=null;this.countAt=0;this.items=[];this.next=null;this.render();
       this.hidden=true;
       this.session=e.detail?.authenticated===true;
-      if(this.panel.matches(":popover-open"))this.panel.hidePopover();
+      this.close();
       if(this.session)void this.refreshCount();
     };
     this.onResize=()=>this.place();
     this.onOutside=e=>{
-      if(this.panel.matches(":popover-open")&&!e.composedPath().includes(this))this.panel.hidePopover();
+      if(this.panel.matches(":popover-open")&&!e.composedPath().includes(this))this.close();
     };
     this.onEscape=e=>{
       if(e.key!=="Escape"||!this.panel.matches(":popover-open"))return;
-      e.preventDefault();this.panel.hidePopover();this.bell.focus();
+      e.preventDefault();this.close();this.bell.focus();
     };
   }
   connectedCallback(){
@@ -171,7 +172,7 @@ class LampasNotifications extends HTMLElement {
     const r=await fetch(ticketEndpoint,{method:"POST",body:new URLSearchParams({request:"token"}),
       credentials:"include",cache:"no-store",redirect:"error",signal:AbortSignal.timeout(6000)});
     if(generation!==this.generation)throw Error("Session unavailable");
-    if(r.status===401||r.status===403){this.ticket=null;this.hidden=true;if(this.panel.matches(":popover-open"))this.panel.hidePopover();}
+    if(r.status===401||r.status===403){this.ticket=null;this.hidden=true;this.close();}
     if(!r.ok)throw Error("Session unavailable");
     const {token,expires_in:ttl}=await r.json();
     if(typeof token!=="string"||!Number.isFinite(ttl)||generation!==this.generation)throw Error("Invalid session");
@@ -187,7 +188,7 @@ class LampasNotifications extends HTMLElement {
       body:body?JSON.stringify(body):undefined,credentials:"omit",cache:"no-store",
       keepalive:Boolean(body),redirect:"error",signal:AbortSignal.timeout(timeout)});
     if(generation!==this.generation)throw Error("Session changed");
-    if(r.status===401||r.status===403){this.ticket=null;this.hidden=true;if(this.panel.matches(":popover-open"))this.panel.hidePopover();}
+    if(r.status===401||r.status===403){this.ticket=null;this.hidden=true;this.close();}
     if(!r.ok)throw Error("Notifications unavailable");
     return r.json();
   }
