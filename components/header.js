@@ -13,7 +13,7 @@ class LampasToolsMenu extends HTMLElement {
         :host{display:inline-flex;flex:0 0 auto;font:400 13px var(--lr-font-body,"DM Sans",sans-serif);color:var(--lr-color-navy,#08294b)}
         *,*::before,*::after{box-sizing:border-box}
         button{font:inherit;cursor:pointer}
-        .trigger{display:grid;place-items:center;width:42px;height:42px;background:var(--lr-color-beige-light,#fbf8f1);border:1px solid var(--lr-color-beige-border,#d9cfbd);border-radius:50%;color:inherit;padding:0}
+        .trigger{display:grid;place-items:center;width:var(--lr-header-action-size,42px);height:var(--lr-header-action-size,42px);background:var(--lr-color-beige-light,#fbf8f1);border:1px solid var(--lr-color-beige-border,#d9cfbd);border-radius:50%;color:inherit;padding:0}
         .trigger:hover,.trigger[aria-expanded=true]{border-color:var(--lr-color-navy,#08294b);background:var(--lr-color-beige,#f3eee3)}
         button:focus-visible,a:focus-visible{outline:2px solid var(--lr-color-gold,#b5965a);outline-offset:3px}
         .panel{position:fixed;inset:auto;margin:0;width:min(292px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto;padding:12px;border:1px solid var(--lr-color-beige-border,#d9cfbd);border-radius:12px;background:var(--lr-color-beige-light,#fbf8f1);color:inherit;box-shadow:0 12px 30px #08294b26}
@@ -24,7 +24,8 @@ class LampasToolsMenu extends HTMLElement {
         a[aria-current=page]{box-shadow:inset 2px 0 var(--lr-color-gold,#b5965a)}
         .icon{width:20px;height:20px;flex-shrink:0}
         .arrow{margin-left:auto;color:var(--lr-color-muted,#687484)}
-        @media(max-width:700px){.trigger{width:36px;height:36px}}
+        .trigger svg{width:var(--lr-header-action-icon,20px);height:var(--lr-header-action-icon,20px)}
+        @media(max-width:700px){.trigger{width:var(--lr-header-action-size,36px);height:var(--lr-header-action-size,36px)}}
       </style>
       <button class="trigger" type="button" aria-label="Ferramentas Lampas Runners" title="Ferramentas" aria-expanded="false" aria-controls="tools-panel"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></button>
       <div class="panel" id="tools-panel" popover="manual"><strong>Ferramentas</strong><nav aria-label="Ferramentas Lampas Runners"></nav></div>`;
@@ -72,7 +73,8 @@ class LampasNotifications extends HTMLElement {
         button,a{font:inherit}
         button{cursor:pointer}
         a:focus-visible,button:focus-visible{outline:2px solid #2165a4;outline-offset:3px}
-        .bell{position:relative;display:grid;place-items:center;background:var(--lr-color-beige-light,#fbf8f1);border:1px solid var(--lr-color-beige-border,#d9cfbd);color:inherit;width:42px;height:42px;padding:0;border-radius:50%}
+        .bell{position:relative;display:grid;place-items:center;background:var(--lr-color-beige-light,#fbf8f1);border:1px solid var(--lr-color-beige-border,#d9cfbd);color:inherit;width:var(--lr-header-action-size,42px);height:var(--lr-header-action-size,42px);padding:0;border-radius:50%}
+         .bell svg{width:var(--lr-header-action-icon,20px);height:var(--lr-header-action-icon,20px)}
         .badge{position:absolute;top:-3px;right:-4px;min-width:17px;height:17px;padding:0 3px;border-radius:12px;background:#2165a4;color:white;font-size:10px;font-weight:800;line-height:17px}
         .panel{position:fixed;inset:auto;margin:0;width:min(410px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto;overscroll-behavior:contain;color:inherit;background:var(--lr-color-beige-light,#fbf8f1);border:1px solid var(--lr-color-beige-border,#d9cfbd);border-radius:13px;box-shadow:0 14px 35px #08294b24;padding:13px 15px}
         .heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 8px}
@@ -84,13 +86,13 @@ class LampasNotifications extends HTMLElement {
         .item:hover{text-decoration:underline}.item span{display:block}.detail,.status{color:#576575}.status{margin:10px 0}
         .dot{margin-top:5px;width:8px;height:8px;background:#2165a4;border-radius:50%}
         .footer{text-align:center;border-top:1px solid var(--lr-color-beige-border,#d9cfbd);margin-top:3px}
-        @media(max-width:640px){.bell{width:37px;height:37px}}
+        @media(max-width:640px){.bell{width:var(--lr-header-action-size,37px);height:var(--lr-header-action-size,37px)}}
       </style>
       <button class="bell" type="button" aria-label="Notificações" aria-expanded="false" aria-controls="lr-notifications-panel">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0"/></svg>
         <span class="badge" hidden aria-hidden="true"></span>
       </button>
-      <section id="lr-notifications-panel" class="panel" popover aria-labelledby="lr-notifications-title">
+      <section id="lr-notifications-panel" class="panel" popover="manual" aria-labelledby="lr-notifications-title">
         <header class="heading"><h2 id="lr-notifications-title">Notificações</h2><button class="action all" type="button" hidden>Marcar todas como lidas</button></header>
         <p class="status" role="status" hidden></p><ul class="items"></ul><div class="footer"><button class="action older" type="button" hidden>Ver anteriores</button></div>
       </section>`;
@@ -128,11 +130,20 @@ class LampasNotifications extends HTMLElement {
       if(this.session)void this.refreshCount();
     };
     this.onResize=()=>this.place();
+    this.onOutside=e=>{
+      if(this.panel.matches(":popover-open")&&!e.composedPath().includes(this))this.panel.hidePopover();
+    };
+    this.onEscape=e=>{
+      if(e.key!=="Escape"||!this.panel.matches(":popover-open"))return;
+      e.preventDefault();this.panel.hidePopover();this.bell.focus();
+    };
   }
   connectedCallback(){
     window.addEventListener("focus",this.onFocus);
     window.addEventListener("resize",this.onResize);
     document.addEventListener("visibilitychange",this.onFocus);
+    document.addEventListener("pointerdown",this.onOutside,true);
+    document.addEventListener("keydown",this.onEscape);
     window.addEventListener("lr-profile-session-changed",this.onSession);
     this.timer=window.setInterval(this.onFocus,60000);
     this.onFocus();
@@ -141,6 +152,8 @@ class LampasNotifications extends HTMLElement {
     window.removeEventListener("focus",this.onFocus);
     window.removeEventListener("resize",this.onResize);
     document.removeEventListener("visibilitychange",this.onFocus);
+    document.removeEventListener("pointerdown",this.onOutside,true);
+    document.removeEventListener("keydown",this.onEscape);
     window.removeEventListener("lr-profile-session-changed",this.onSession);
     clearInterval(this.timer);
     this.generation++;
@@ -157,7 +170,9 @@ class LampasNotifications extends HTMLElement {
     if(this.ticket?.until>Date.now())return this.ticket.value;
     const r=await fetch(ticketEndpoint,{method:"POST",body:new URLSearchParams({request:"token"}),
       credentials:"include",cache:"no-store",redirect:"error",signal:AbortSignal.timeout(6000)});
-    if(!r.ok||generation!==this.generation)throw Error("Session unavailable");
+    if(generation!==this.generation)throw Error("Session unavailable");
+    if(r.status===401||r.status===403){this.ticket=null;this.hidden=true;if(this.panel.matches(":popover-open"))this.panel.hidePopover();}
+    if(!r.ok)throw Error("Session unavailable");
     const {token,expires_in:ttl}=await r.json();
     if(typeof token!=="string"||!Number.isFinite(ttl)||generation!==this.generation)throw Error("Invalid session");
     this.ticket={value:token,until:Date.now()+Math.max(0,ttl-10)*1000};
@@ -172,7 +187,7 @@ class LampasNotifications extends HTMLElement {
       body:body?JSON.stringify(body):undefined,credentials:"omit",cache:"no-store",
       keepalive:Boolean(body),redirect:"error",signal:AbortSignal.timeout(timeout)});
     if(generation!==this.generation)throw Error("Session changed");
-    if(r.status===401){this.ticket=null;this.hidden=true;}
+    if(r.status===401||r.status===403){this.ticket=null;this.hidden=true;if(this.panel.matches(":popover-open"))this.panel.hidePopover();}
     if(!r.ok)throw Error("Notifications unavailable");
     return r.json();
   }
@@ -210,7 +225,7 @@ class LampasNotifications extends HTMLElement {
     this.all.hidden=!this.items.some(item=>!item.read_at);
     this.older.hidden=!this.next;
     const icons={"membership.joined":"◉","proposal.approved":"✓","proposal.rejected":"×",
-      "race.cancelled":"×","training.cancelled":"×"};
+      "race.cancelled":"×","training.cancelled":"×","training.changed":"↻"};
     for(const item of this.items){
       let url;
       try{url=new URL(item.href);if(!notificationDestinations.has(url.origin)||url.username||url.password)continue;}
@@ -310,6 +325,25 @@ class LampasBrandHeader extends HTMLElement {
           header,.brand { gap:4px; }
           .identity { gap:7px; }
           .logo { width:30px; height:28px; }
+        }
+
+        header { --lr-header-action-size:36px; --lr-header-action-icon:17px; }
+        .actions { margin-inline-start:auto; }
+        @media(max-width:700px) {
+          header { flex-wrap:nowrap; padding-block:8px; }
+          .actions { gap:5px; }
+          ::slotted([slot="actions"]) { gap:5px; }
+          .logo { width:38px; height:36px; }
+          .name { font-size:14px; }
+          .app-link { font-size:12px; }
+        }
+        @media(max-width:490px) {
+          header { --lr-header-action-size:34px; --lr-header-action-icon:16px; }
+          .identity { display:grid; grid-template-columns:minmax(0,1fr); gap:1px; align-content:center; }
+          .identity .divider { display:none; }
+          .identity .app-link { display:block; white-space:normal; padding-inline-start:44px; line-height:1.2; }
+          .identity .brand { white-space:normal; gap:6px; }
+          .identity .name { line-height:1.08; }
         }
       </style>
     `;
