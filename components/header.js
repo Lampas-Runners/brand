@@ -298,9 +298,13 @@ class LampasBrandHeader extends HTMLElement {
     const root = this.attachShadow({ mode: "open" });
     const rootHref = this.getAttribute("root-href") || "https://www.lampasrunners.pt/";
     const homeHref = this.getAttribute("home-href") || "/";
+    const result = new URLSearchParams(location.search);
+    if(result.has("lr_profile_result")||result.has("logged_out")){
+      try{sessionStorage.removeItem("lr_profile_initial");sessionStorage.removeItem("lr_notification_bell_seen");}catch{}
+    }
     root.innerHTML = `
       <style>
-        :host { display:block; color:var(--lr-color-text,#172d46); font-family:var(--lr-font-body,"DM Sans",sans-serif); }
+        :host { display:block; position:sticky; inset-block-start:0; z-index:4; background:var(--lr-color-beige,#f3eee3); color:var(--lr-color-text,#172d46); font-family:var(--lr-font-body,"DM Sans",sans-serif); }
         *,*::before,*::after { box-sizing:border-box; }
         header { min-height:var(--lr-header-height,76px); display:flex; align-items:center; justify-content:space-between; gap:20px; border-bottom:1px solid var(--lr-color-beige-border,#d9cfbd); width:100%; }
         .brand,.app-link { display:inline-flex; align-items:center; gap:10px; min-width:0; color:var(--lr-color-navy,#172d46); text-decoration:none; white-space:nowrap; }
@@ -333,7 +337,7 @@ class LampasBrandHeader extends HTMLElement {
           <span class="divider" aria-hidden="true">|</span>
           <a class="app-link" href="${homeHref}"></a>
         </div>
-        <div class="actions"><lr-tools-menu></lr-tools-menu><lr-notifications ${this.hasAttribute("resume-session-ui")?"resume-session-ui":""}></lr-notifications><slot name="actions"></slot></div>
+        <div class="actions">${this.hasAttribute("hide-tools")?"":"<lr-tools-menu></lr-tools-menu>"}<lr-notifications ${this.hasAttribute("resume-session-ui")?"resume-session-ui":""}></lr-notifications><slot name="actions"></slot></div>
       </header>
       <style>
         .identity { display:flex; align-items:center; gap:12px; min-width:0; }
@@ -356,11 +360,12 @@ class LampasBrandHeader extends HTMLElement {
         }
         @media(max-width:490px) {
           header { --lr-header-action-size:34px; --lr-header-action-icon:16px; }
-          .identity { display:grid; grid-template-columns:minmax(0,1fr); gap:1px; align-content:center; }
+          .identity { position:relative; display:grid; grid-template-columns:minmax(0,1fr); gap:1px; align-content:center; min-height:36px; --lr-mark-gutter:44px; }
           .identity .divider { display:none; }
-          .identity .app-link { display:block; white-space:normal; padding-inline-start:44px; line-height:1.2; }
-          .identity .brand { white-space:normal; gap:6px; }
-          .identity .name { line-height:1.08; }
+          .identity .app-link { display:block; white-space:normal; padding-inline-start:var(--lr-mark-gutter); line-height:1.2; }
+          .identity .brand { display:block; padding-inline-start:var(--lr-mark-gutter); white-space:normal; }
+          .identity .logo { position:absolute; inset-inline-start:0; top:50%; transform:translateY(-50%); }
+          .identity .name { display:block; line-height:1.15; }
         }
       </style>
     `;
