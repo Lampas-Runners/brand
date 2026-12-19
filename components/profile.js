@@ -5,6 +5,7 @@ const LR_ROLES = {
   "calendar-admin": "Admin Calendário",
   "registrations-admin": "Admin Inscrições",
   "lr-admin": "Admin LR",
+  "lr-visitante": "Visitante",
 };
 const LR_GOOGLE_ICON = '<svg aria-hidden="true" width="21" height="21" viewBox="0 0 48 48"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11c-.5 2.5-1.9 4.6-4 6v5.1h6.5c3.9-3.6 6.1-8.8 6.1-14.8z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.9L31 34c-1.8 1.2-4.2 1.9-7 1.9-5.3 0-9.8-3.6-11.4-8.4H5.9v5.3C9.2 39.4 16.1 44 24 44z"/><path fill="#FBBC05" d="M12.6 27.5c-.4-1.2-.6-2.4-.6-3.5s.2-2.4.6-3.5v-5.3H5.9C4.7 17.8 4 20.8 4 24s.7 6.2 1.9 8.8l6.7-5.3z"/><path fill="#EA4335" d="M24 12.1c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 6 29.5 4 24 4 16.1 4 9.2 8.6 5.9 15.2l6.7 5.3c1.6-4.8 6.1-8.4 11.4-8.4z"/></svg>';
 class LampasProfileMenu extends HTMLElement {
@@ -76,7 +77,7 @@ class LampasProfileMenu extends HTMLElement {
       const response=await fetch(LR_PROFILE,{credentials:"include",cache:"no-store"});
       if(!response.ok)return;
       const data=await response.json();
-      const p=data.authenticated===true?{name:String(data.name||"Membro"),originalName:String(data.original_name||data.name||"Membro"),displayName:typeof data.display_name==="string"?data.display_name:"",email:String(data.email||""),roles:Array.isArray(data.roles)?data.roles.filter(r=>Object.hasOwn(LR_ROLES,r)):[],accountDeletion:data.account_deletion===true}:null;
+      const p=data.authenticated===true?{name:String(data.name||"Membro"),originalName:String(data.original_name||data.name||"Membro"),displayName:typeof data.display_name==="string"?data.display_name:"",email:String(data.email||""),roles:Array.isArray(data.roles)?Array.from(new Set(data.roles.map(r=>r==="lr-viewer"?"lr-visitante":r).filter(r=>Object.hasOwn(LR_ROLES,r)))):[],accountDeletion:data.account_deletion===true}:null;
       if(this.savingName||this.deletingAccount||revision!==this.revision)return;
       if(JSON.stringify(p)!==JSON.stringify(this.profile)){
         const changed=p&&this.profile&&p.name!==this.profile.name;
@@ -130,7 +131,7 @@ class LampasProfileMenu extends HTMLElement {
         const response=await fetch(LR_PROFILE+"/display-name",{method:"POST",credentials:"include",cache:"no-store",body:new URLSearchParams({display_name:input.value})});
         const data=await response.json();
         if(!response.ok||data.authenticated!==true)throw Error(typeof data.detail==="string"?data.detail:"Não foi possível guardar o nome.");
-        this.profile={name:String(data.name||"Membro"),originalName:String(data.original_name||"Membro"),displayName:typeof data.display_name==="string"?data.display_name:"",email:String(data.email||""),roles:Array.isArray(data.roles)?data.roles.filter(r=>Object.hasOwn(LR_ROLES,r)):[],accountDeletion:data.account_deletion===true};
+        this.profile={name:String(data.name||"Membro"),originalName:String(data.original_name||"Membro"),displayName:typeof data.display_name==="string"?data.display_name:"",email:String(data.email||""),roles:Array.isArray(data.roles)?Array.from(new Set(data.roles.map(r=>r==="lr-viewer"?"lr-visitante":r).filter(r=>Object.hasOwn(LR_ROLES,r)))):[],accountDeletion:data.account_deletion===true};
         const wasOpen=!this.menu.hidden;
         this.render();if(wasOpen){this.menu.hidden=false;this.button.setAttribute("aria-expanded","true");}
         window.dispatchEvent(new Event("lr-profile-name-changed"));
@@ -139,7 +140,7 @@ class LampasProfileMenu extends HTMLElement {
     });
     const global=p.roles.includes("lr-admin");
     const uniqueRoles=Object.keys(LR_ROLES).filter(r=>p.roles.includes(r));
-    const effective=global?Object.keys(LR_ROLES):uniqueRoles;
+    const effective=global?Object.keys(LR_ROLES).filter(r=>r!=="lr-visitante"):uniqueRoles;
     const group=add("div","profile-functions","");
     const toggle=add("button","functions-toggle","",group);toggle.type="button";toggle.setAttribute("aria-expanded","false");
     icon(add("span","functions-icon","",toggle),"layers");
@@ -148,7 +149,7 @@ class LampasProfileMenu extends HTMLElement {
     icon(add("span","functions-arrow","",toggle),"arrow");
     const panel=add("div","functions-detail","",group);panel.hidden=true;
     add("strong","functions-heading","As tuas funções",panel);
-    const roleChip=(r,parent,cls)=>{const chip=add("span","function-chip "+cls,LR_ROLES[r]||"Viewer",parent);return chip;};
+    const roleChip=(r,parent,cls)=>{const chip=add("span","function-chip "+cls,LR_ROLES[r]||"Visitante",parent);return chip;};
     if(global){
       roleChip("lr-admin",panel,"function-parent");
       const children=add("div","functions-children","",panel);
@@ -158,7 +159,7 @@ class LampasProfileMenu extends HTMLElement {
         chip.title="Herdada de Admin LR";chip.setAttribute("aria-label",LR_ROLES[r]+", herdada de Admin LR");
       }
     }else{
-      for(const r of uniqueRoles.length?uniqueRoles:["viewer"])roleChip(r,panel,"function-parent");
+      for(const r of uniqueRoles.length?uniqueRoles:["visitante"])roleChip(r,panel,"function-parent");
     }
     const show=value=>{panel.hidden=!value;toggle.setAttribute("aria-expanded",String(value));};
     toggle.addEventListener("click",()=>show(panel.hidden));
