@@ -246,6 +246,10 @@ class LampasNotifications extends HTMLElement {
     const {token,expires_in:ttl}=await r.json();
     if(typeof token!=="string"||!Number.isFinite(ttl)||generation!==this.generation)throw Error("Invalid session");
     this.ticket={value:token,until:Date.now()+Math.max(0,ttl-10)*1000};
+    if(this.hasAttribute("resume-session-ui")&&this.session===true){
+      // The authorized session is ready; the unread badge can load independently.
+      this.hidden=false;this.bell.disabled=false;
+    }
     return token;
   }
   async request(path,body,timeout=6000){
