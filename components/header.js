@@ -267,10 +267,12 @@ class LampasNotifications extends HTMLElement {
     try{
       const data=await this.request("/v1/unread");
       const count=Math.max(0,Number(data.unread)||0);
+      const newUnread=count>(this.unread??0);
       this.unread=count;this.badge.hidden=!count;this.syncAllButton();
       this.badge.textContent=count>99?"99+":String(count);
       this.bell.setAttribute("aria-label",count?"Notificações: "+count+" por ler":"Notificações");
       this.hidden=false;this.bell.disabled=false;
+      if(newUnread)window.dispatchEvent(new Event("lr-notifications-new-unread"));
       if(this.hasAttribute("resume-session-ui")){
         try{sessionStorage.setItem("lr_notification_bell_seen",String(Date.now()+1800000));}catch{}
       }
