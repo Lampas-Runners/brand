@@ -5,7 +5,7 @@ template.innerHTML = `
 :host{display:inline-grid;flex:0 0 auto;vertical-align:middle;line-height:normal;font:400 13px var(--lr-font-body,"DM Sans",sans-serif);color:var(--lr-color-navy-secondary,#172d46)}
 *,*::before,*::after{box-sizing:border-box}
 button,input,select{font:inherit}
-.trigger{display:inline-grid;place-items:center;width:32px;height:32px;border:1px solid var(--lr-color-beige-border,#d9cfbd);border-radius:8px;color:var(--lr-color-navy-secondary,#172d46);background:var(--lr-color-beige-light,#fbf8f1);cursor:pointer;padding:0}
+.trigger{display:inline-grid;place-items:center;width:32px;height:32px;border:1px solid currentColor;border-radius:8px;color:var(--lr-color-navy-secondary,#172d46);background:var(--lr-color-beige-light,#fbf8f1);cursor:pointer;padding:0}
 .trigger:hover,.trigger:focus-visible{border-color:var(--lr-color-navy-secondary,#172d46)}
 .trigger[aria-expanded=true]{outline:2px solid var(--lr-color-navy-secondary,#172d46);outline-offset:1px}
 .panel{position:fixed;inset:auto;margin:0;width:min(285px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto;background:#faf7ef;border:1px solid var(--lr-color-beige-border,#d9cfbd);border-radius:12px;box-shadow:0 12px 30px #08294b26;padding:14px;color:#08294b;font-size:13px;text-align:left}

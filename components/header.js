@@ -83,7 +83,7 @@ class LampasNotifications extends HTMLElement {
         .heading{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px}
         .heading-actions{display:flex;align-items:center;gap:6px;min-width:0}
         .all{font-size:12px;line-height:1.2;text-align:right}
-        .filter-trigger{display:inline-grid;place-items:center;flex:0 0 34px;width:34px;height:34px;position:relative;padding:0;border:1px solid var(--lr-color-beige-border,#d9cfbd);border-radius:8px;color:var(--lr-color-navy-secondary,#172d46);background:var(--lr-color-beige-light,#fbf8f1)}
+        .filter-trigger{display:inline-grid;place-items:center;flex:0 0 34px;width:34px;height:34px;position:relative;padding:0;border:1px solid currentColor;border-radius:8px;color:var(--lr-color-navy-secondary,#172d46);background:var(--lr-color-beige-light,#fbf8f1)}
         .filter-trigger:hover,.filter-trigger:focus-visible{border-color:currentColor}
         .filter-trigger[aria-expanded=true]{outline:2px solid currentColor;outline-offset:1px}
         .filter-trigger[data-filtered]::after{content:"";position:absolute;inset:4px 4px auto auto;width:5px;height:5px;border-radius:50%;background:var(--lr-color-gold,#b5965a)}
