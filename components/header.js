@@ -82,9 +82,10 @@ class LampasNotifications extends HTMLElement {
         .panel{position:fixed;inset:auto;margin:0;width:min(410px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto;overscroll-behavior:contain;color:inherit;background:var(--lr-color-beige-light,#fbf8f1);border:1px solid var(--lr-color-beige-border,#d9cfbd);border-radius:13px;box-shadow:0 14px 35px #08294b24;padding:13px 15px}
         .heading{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px}
         .heading-actions{display:flex;align-items:center;gap:6px;min-width:0}
-        .all{font-size:12px;line-height:1.2;text-align:right}
-        .filter-trigger{display:inline-grid;place-items:center;flex:0 0 34px;width:34px;height:34px;position:relative;padding:0;border:1px solid currentColor;border-radius:8px;color:var(--lr-color-navy-secondary,#172d46);background:var(--lr-color-beige-light,#fbf8f1)}
-        .filter-trigger:hover,.filter-trigger:focus-visible{border-color:currentColor}
+        .heading-button{display:inline-grid;place-items:center;flex:0 0 44px;width:44px;height:44px;position:relative;padding:0;border:1px solid currentColor;border-radius:8px;color:var(--lr-color-navy-secondary,#172d46);background:var(--lr-color-beige-light,#fbf8f1)}
+        .heading-button:hover:not(:disabled){background:var(--lr-color-beige,#f3eee3)}
+        .heading-button:disabled{opacity:.42;cursor:default}
+        @media(max-width:350px){.heading-actions{gap:4px}.heading{gap:4px}h2{font-size:15px!important}}
         .filter-trigger[aria-expanded=true]{outline:2px solid currentColor;outline-offset:1px}
         .filter-trigger[data-filtered]::after{content:"";position:absolute;inset:4px 4px auto auto;width:5px;height:5px;border-radius:50%;background:var(--lr-color-gold,#b5965a)}
         h2{margin:0;font-size:17px;font-weight:800}
@@ -109,10 +110,15 @@ class LampasNotifications extends HTMLElement {
         <header class="heading">
           <h2 id="lr-notifications-title">Notificações</h2>
           <div class="heading-actions">
-            <button class="action all" type="button" hidden>Marcar todas como lidas</button>
-            <button class="filter-trigger" type="button" aria-expanded="false" aria-controls="lr-notification-filters"
+            <button class="heading-button all" type="button" aria-label="Marcar todas como lidas" title="Marcar todas como lidas" disabled>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 12 4 4 8-8m-3 8 8-8"/></svg>
+            </button>
+            <button class="heading-button filter-trigger" type="button" aria-expanded="false" aria-controls="lr-notification-filters"
               aria-label="Filtros e preferências das notificações" title="Filtros e preferências">
               <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="var(--lr-color-beige-light,#fbf8f1)"/><circle cx="15" cy="12" r="2" fill="var(--lr-color-beige-light,#fbf8f1)"/><circle cx="9" cy="18" r="2" fill="var(--lr-color-beige-light,#fbf8f1)"/></svg>
+            </button>
+            <button class="heading-button close-panel" type="button" aria-label="Fechar notificações" title="Fechar">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
             </button>
           </div>
         </header>
@@ -129,6 +135,7 @@ class LampasNotifications extends HTMLElement {
     this.status=root.querySelector(".status");
     this.list=root.querySelector(".items");
     this.all=root.querySelector(".all");
+    this.closeButton=root.querySelector(".close-panel");
     this.older=root.querySelector(".older");
     this.filterTrigger=root.querySelector(".filter-trigger");
     this.filterOptions=root.querySelector(".filters");
@@ -166,18 +173,14 @@ class LampasNotifications extends HTMLElement {
     this.panel.addEventListener("toggle",e=>{
       this.bell.setAttribute("aria-expanded",String(e.newState==="open"));
     });
-    this.all.addEventListener("click",async()=>{
-      if(!this.items.length||this.all.disabled)return;
-      this.all.disabled=true;
-      try{await this.mark(this.items[0].id,true);await this.load();}
-      catch{this.say("Não foi possível marcar os avisos como lidos.");}
-      finally{this.all.disabled=false;}
-    });
+    this.closeButton.addEventListener("click",()=>{this.close();this.bell.focus();});
+    this.all.addEventListener("click",()=>void this.markAll());
     this.older.addEventListener("click",()=>void this.load(true));
     this.onFocus=()=>{if(!document.hidden){void this.refreshCount();this.place();}};
     this.onSession=e=>{
       this.generation++;this.loadVersion++;this.loading=false;
-      this.ticket=null;this.countAt=0;this.items=[];this.next=null;this.render();
+      this.ticket=null;this.countAt=0;this.items=[];this.next=null;
+      this.unread=0;this.markingAll=false;this.render();
       this.session=e.detail?.authenticated===true;
       this.badge.hidden=true;
       if(!this.session)this.clearBell();
@@ -227,7 +230,7 @@ class LampasNotifications extends HTMLElement {
     this.panel.style.maxHeight="calc(100dvh - "+Math.max(16,r.bottom+16)+"px)";
   }
   clearBell(){
-    this.ticket=null;this.hidden=true;this.badge.hidden=true;this.close();
+    this.ticket=null;this.hidden=true;this.badge.hidden=true;this.unread=0;this.syncAllButton();this.close();
     if(this.hasAttribute("resume-session-ui")){
       this.bell.disabled=true;
       try{sessionStorage.removeItem("lr_notification_bell_seen");}catch{}
@@ -264,7 +267,7 @@ class LampasNotifications extends HTMLElement {
     try{
       const data=await this.request("/v1/unread");
       const count=Math.max(0,Number(data.unread)||0);
-      this.unread=count;this.badge.hidden=!count;
+      this.unread=count;this.badge.hidden=!count;this.syncAllButton();
       this.badge.textContent=count>99?"99+":String(count);
       this.bell.setAttribute("aria-label",count?"Notificações: "+count+" por ler":"Notificações");
       this.hidden=false;this.bell.disabled=false;
@@ -296,6 +299,26 @@ class LampasNotifications extends HTMLElement {
     }catch{if(current())this.say("Não foi possível carregar as notificações.");}
     finally{if(current()){this.loading=false;this.older.disabled=false;}}
   }
+  syncAllButton(){this.all.disabled=this.markingAll||!(this.unread>0);}
+  async markAll(){
+    if(this.all.disabled)return;
+    const generation=this.generation, hadFocus=this.shadowRoot.activeElement===this.all;
+    this.markingAll=true;this.syncAllButton();
+    try{
+      await this.request("/v1/read-all",{});
+      if(generation!==this.generation)return;
+      this.unread=0;this.badge.hidden=true;this.bell.setAttribute("aria-label","Notificações");
+      // Supersede any fetch started before the whole inbox was marked.
+      this.loadVersion++;this.loading=false;
+      await this.load();
+    }catch{if(generation===this.generation)this.say("Não foi possível marcar os avisos como lidos.");}
+    finally{
+      if(generation===this.generation){
+        this.markingAll=false;this.syncAllButton();
+        if(hadFocus&&this.all.disabled&&this.panel.matches(":popover-open"))this.closeButton.focus();
+      }
+    }
+  }
   async mark(id,through=false,timeout=6000){await this.request("/v1/read",{id,through},timeout);}
   async markOne(item,button,link){
     if(button.disabled||item.read_at)return;
@@ -317,7 +340,6 @@ class LampasNotifications extends HTMLElement {
           item.read_at=this.items[index].read_at;
           button.remove();
           link.removeAttribute("aria-label");
-          this.all.hidden=!this.items.some(entry=>!entry.read_at);
           if(hadFocus)link.focus();
         }
       }
@@ -328,7 +350,7 @@ class LampasNotifications extends HTMLElement {
   }
   render(){
     this.list.replaceChildren();
-    this.all.hidden=this.view==="read"||!this.items.some(item=>!item.read_at);
+    this.syncAllButton();
     this.older.hidden=!this.next;
     for(const item of this.items){
       let url;

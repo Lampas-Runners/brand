@@ -43,3 +43,18 @@ test('the individual read button is separate from the destination and marks only
   assert.equal(row.children.length,1);
   assert.equal(link.focused,true);
 });
+
+test('mark-all is account-wide even when viewing only read notifications',async()=>{
+  const context=vm.createContext({HTMLElement:class{},customElements:{get:()=>false,define:()=>{}},Intl});
+  vm.runInContext(source,context);
+  const hits=[];
+  const notifications=Object.assign(Object.create(vm.runInContext('LampasNotifications.prototype',context)),{
+    items:[],all:{disabled:false},badge:{},bell:{setAttribute(){}},view:'read',unread:2,generation:1,loadVersion:1,shadowRoot:{},
+    request:async(path)=>{hits.push(path);},load:async function(){this.unread=0;hits.push("reload");}
+  });
+  await notifications.markAll();
+  assert.deepEqual(hits,["/v1/read-all","reload"]);
+  assert.ok(notifications.all.disabled);
+  assert.match(source,/aria-label="Fechar notificações"/);
+  assert.match(source,/aria-label="Marcar todas como lidas"/);
+});
