@@ -80,10 +80,16 @@ class LampasNotifications extends HTMLElement {
          .bell svg{width:var(--lr-header-action-icon,20px);height:var(--lr-header-action-icon,20px)}
         .badge{position:absolute;top:-3px;right:-4px;min-width:17px;height:17px;padding:0 3px;border-radius:12px;background:#2165a4;color:white;font-size:10px;font-weight:800;line-height:17px}
         .panel{position:fixed;inset:auto;margin:0;width:min(410px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto;overscroll-behavior:contain;color:inherit;background:var(--lr-color-beige-light,#fbf8f1);border:1px solid var(--lr-color-beige-border,#d9cfbd);border-radius:13px;box-shadow:0 14px 35px #08294b24;padding:13px 15px}
-        .heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 8px}
+        .heading{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px}
+        .heading-actions{display:flex;align-items:center;gap:6px;min-width:0}
+        .all{font-size:12px;line-height:1.2;text-align:right}
+        .filter-trigger{display:inline-grid;place-items:center;flex:0 0 34px;width:34px;height:34px;position:relative;padding:0;border:1px solid var(--lr-color-beige-border,#d9cfbd);border-radius:8px;color:var(--lr-color-navy-secondary,#172d46);background:var(--lr-color-beige-light,#fbf8f1)}
+        .filter-trigger:hover,.filter-trigger:focus-visible{border-color:currentColor}
+        .filter-trigger[aria-expanded=true]{outline:2px solid currentColor;outline-offset:1px}
+        .filter-trigger[data-filtered]::after{content:"";position:absolute;inset:4px 4px auto auto;width:5px;height:5px;border-radius:50%;background:var(--lr-color-gold,#b5965a)}
         h2{margin:0;font-size:17px;font-weight:800}
         .action{border:0;background:transparent;color:inherit;text-decoration:underline;font-weight:650;padding:7px;min-height:34px}
-        .filters{margin:0 0 7px}.filters summary{cursor:pointer;min-height:28px;padding:4px 0;font-weight:650}.filter-options{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 0 8px}.filter-options select{font:inherit;color:inherit;background:var(--lr-color-beige-light,#fbf8f1);border:1px solid var(--lr-color-beige-border,#d9cfbd);border-radius:8px;padding:5px 8px}.filter-options label{display:flex;align-items:center;gap:5px}
+        .filters{margin:4px 0 9px;padding:8px 10px;border:1px solid var(--lr-color-beige-border,#d9cfbd);border-radius:8px;background:var(--lr-color-beige,#f3eee3)}.filter-options{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}.filter-options select{font:inherit;color:inherit;background:var(--lr-color-beige-light,#fbf8f1);border:1px solid var(--lr-color-beige-border,#d9cfbd);border-radius:8px;padding:5px 8px}.filter-options label{display:flex;align-items:center;gap:5px}.remember-filter{accent-color:var(--lr-color-navy,#08294b)}
         .items{display:grid;margin:0;padding:0;list-style:none}
         li{border-top:1px solid var(--lr-color-beige-border,#d9cfbd)}
         .item{display:grid;grid-template-columns:24px minmax(0,1fr) 8px;align-items:start;gap:8px;color:inherit;text-decoration:none;padding:11px 3px;overflow-wrap:anywhere}
@@ -98,11 +104,20 @@ class LampasNotifications extends HTMLElement {
         <span class="badge" hidden aria-hidden="true"></span>
       </button>
       <section id="lr-notifications-panel" class="panel" popover="manual" aria-labelledby="lr-notifications-title">
-        <header class="heading"><h2 id="lr-notifications-title">Notificações</h2><button class="action all" type="button" hidden>Marcar todas como lidas</button></header>
-        <details class="filters"><summary>Filtros</summary><div class="filter-options">
+        <header class="heading">
+          <h2 id="lr-notifications-title">Notificações</h2>
+          <div class="heading-actions">
+            <button class="action all" type="button" hidden>Marcar todas como lidas</button>
+            <button class="filter-trigger" type="button" aria-expanded="false" aria-controls="lr-notification-filters"
+              aria-label="Filtros e preferências das notificações" title="Filtros e preferências">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="var(--lr-color-beige-light,#fbf8f1)"/><circle cx="15" cy="12" r="2" fill="var(--lr-color-beige-light,#fbf8f1)"/><circle cx="9" cy="18" r="2" fill="var(--lr-color-beige-light,#fbf8f1)"/></svg>
+            </button>
+          </div>
+        </header>
+        <div id="lr-notification-filters" class="filters" hidden><div class="filter-options">
           <label>Mostrar <select class="read-filter"><option value="all">Todas</option><option value="unread">Por ler</option><option value="read">Lidas</option></select></label>
           <label><input class="remember-filter" type="checkbox"> Guardar neste dispositivo</label>
-        </div></details>
+        </div></div>
         <p class="status" role="status" hidden></p><ul class="items"></ul><div class="footer"><button class="action older" type="button" hidden>Ver anteriores</button></div>
       </section>`;
     const root=this.shadowRoot;
@@ -113,6 +128,13 @@ class LampasNotifications extends HTMLElement {
     this.list=root.querySelector(".items");
     this.all=root.querySelector(".all");
     this.older=root.querySelector(".older");
+    this.filterTrigger=root.querySelector(".filter-trigger");
+    this.filterOptions=root.querySelector(".filters");
+    this.filterTrigger.addEventListener("click",()=>{
+      this.filterOptions.hidden=!this.filterOptions.hidden;
+      this.filterTrigger.setAttribute("aria-expanded",String(!this.filterOptions.hidden));
+      this.place();
+    });
     this.readFilter=root.querySelector(".read-filter");
     this.rememberFilter=root.querySelector(".remember-filter");
     const preferenceKey="lr_notifications_filter";
@@ -122,12 +144,14 @@ class LampasNotifications extends HTMLElement {
         this.view=saved;this.readFilter.value=saved;this.rememberFilter.checked=true;
       }
     }catch{}
+    this.filterTrigger.toggleAttribute("data-filtered",this.view!=="all");
     const savePreference=()=>{
       try{if(this.rememberFilter.checked)localStorage.setItem(preferenceKey,this.view);else localStorage.removeItem(preferenceKey);}catch{}
     };
     this.rememberFilter.addEventListener("change",savePreference);
     this.readFilter.addEventListener("change",()=>{
       this.view=this.readFilter.value;savePreference();
+      this.filterTrigger.toggleAttribute("data-filtered",this.view!=="all");
       this.loadVersion++;this.loading=false;this.items=[];this.next=null;this.render();
       void this.load();
     });
