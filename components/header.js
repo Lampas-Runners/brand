@@ -54,6 +54,7 @@ if(!customElements.get("lr-tools-menu"))customElements.define("lr-tools-menu",La
 
 const notificationOrigin = "https://notifications.lampasrunners.pt";
 const ticketEndpoint = "https://admin.lampasrunners.pt/auth/profile/notifications-token";
+const notificationTimeFormat = new Intl.DateTimeFormat("pt-PT", {dateStyle:"medium",timeStyle:"short",timeZone:"Europe/Lisbon"});
 const notificationDestinations = new Set(["www", "calendar", "registrations", "admin"]
   .map(app => "https://" + app + ".lampasrunners.pt"));
 
@@ -84,6 +85,7 @@ class LampasNotifications extends HTMLElement {
         li{border-top:1px solid var(--lr-color-beige-border,#d9cfbd)}
         .item{display:grid;grid-template-columns:24px minmax(0,1fr) 8px;align-items:start;gap:8px;color:inherit;text-decoration:none;padding:11px 3px;overflow-wrap:anywhere}
         .item:hover{text-decoration:underline}.item span{display:block}.detail,.status{color:#576575}.status{margin:10px 0}
+        .timestamp{display:block;margin-top:3px;color:var(--lr-color-muted,#576575);font-size:11px;line-height:1.25}
         .dot{margin-top:5px;width:8px;height:8px;background:#2165a4;border-radius:50%}
         .footer{text-align:center;border-top:1px solid var(--lr-color-beige-border,#d9cfbd);margin-top:3px}
         @media(max-width:640px){.bell{width:var(--lr-header-action-size,37px);height:var(--lr-header-action-size,37px)}}
@@ -252,9 +254,20 @@ class LampasNotifications extends HTMLElement {
       const icon=document.createElement("span");icon.textContent=icons[item.kind]||"•";icon.setAttribute("aria-hidden","true");
       const text=document.createElement("span"),title=document.createElement("strong"),detail=document.createElement("span");
       title.textContent=item.title;detail.className="detail";detail.textContent=item.detail;
-      text.append(title,detail);link.append(icon,text);
+      text.append(title,detail);
+      const occurredAt=typeof item.occurred_at==="string"?new Date(item.occurred_at):null;
+      let timestamp="";
+      if(occurredAt&&Number.isFinite(occurredAt.getTime())){
+        const time=document.createElement("time");
+        time.className="timestamp";
+        time.dateTime=occurredAt.toISOString();
+        timestamp=notificationTimeFormat.format(occurredAt);
+        time.textContent=timestamp;
+        text.append(time);
+      }
+      link.append(icon,text);
       if(!item.read_at){
-        link.setAttribute("aria-label",item.title+": "+item.detail+" (não lida)");
+        link.setAttribute("aria-label",item.title+": "+item.detail+(timestamp?", "+timestamp:"")+" (não lida)");
         const dot=document.createElement("span");dot.className="dot";dot.setAttribute("aria-hidden","true");link.append(dot);
       }
       link.addEventListener("click",async e=>{
