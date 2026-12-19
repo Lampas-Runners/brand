@@ -65,6 +65,8 @@ class LampasNotifications extends HTMLElement {
     this.generation = 0;
     this.ticket = null;
     this.items = [];
+    this.loadVersion = 0;
+    this.view = "all";
     this.countAt = 0;
     this.attachShadow({mode:"open"}).innerHTML = `
       <style>
@@ -81,6 +83,7 @@ class LampasNotifications extends HTMLElement {
         .heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 8px}
         h2{margin:0;font-size:17px;font-weight:800}
         .action{border:0;background:transparent;color:inherit;text-decoration:underline;font-weight:650;padding:7px;min-height:34px}
+        .filters{margin:0 0 7px}.filters summary{cursor:pointer;min-height:28px;padding:4px 0;font-weight:650}.filter-options{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 0 8px}.filter-options select{font:inherit;color:inherit;background:var(--lr-color-beige-light,#fbf8f1);border:1px solid var(--lr-color-beige-border,#d9cfbd);border-radius:8px;padding:5px 8px}.filter-options label{display:flex;align-items:center;gap:5px}
         .items{display:grid;margin:0;padding:0;list-style:none}
         li{border-top:1px solid var(--lr-color-beige-border,#d9cfbd)}
         .item{display:grid;grid-template-columns:24px minmax(0,1fr) 8px;align-items:start;gap:8px;color:inherit;text-decoration:none;padding:11px 3px;overflow-wrap:anywhere}
@@ -96,6 +99,10 @@ class LampasNotifications extends HTMLElement {
       </button>
       <section id="lr-notifications-panel" class="panel" popover="manual" aria-labelledby="lr-notifications-title">
         <header class="heading"><h2 id="lr-notifications-title">Notificações</h2><button class="action all" type="button" hidden>Marcar todas como lidas</button></header>
+        <details class="filters"><summary>Filtros</summary><div class="filter-options">
+          <label>Mostrar <select class="read-filter"><option value="all">Todas</option><option value="unread">Por ler</option><option value="read">Lidas</option></select></label>
+          <label><input class="remember-filter" type="checkbox"> Guardar neste dispositivo</label>
+        </div></details>
         <p class="status" role="status" hidden></p><ul class="items"></ul><div class="footer"><button class="action older" type="button" hidden>Ver anteriores</button></div>
       </section>`;
     const root=this.shadowRoot;
@@ -106,6 +113,24 @@ class LampasNotifications extends HTMLElement {
     this.list=root.querySelector(".items");
     this.all=root.querySelector(".all");
     this.older=root.querySelector(".older");
+    this.readFilter=root.querySelector(".read-filter");
+    this.rememberFilter=root.querySelector(".remember-filter");
+    const preferenceKey="lr_notifications_filter";
+    try{
+      const saved=localStorage.getItem(preferenceKey);
+      if(["all","unread","read"].includes(saved)){
+        this.view=saved;this.readFilter.value=saved;this.rememberFilter.checked=true;
+      }
+    }catch{}
+    const savePreference=()=>{
+      try{if(this.rememberFilter.checked)localStorage.setItem(preferenceKey,this.view);else localStorage.removeItem(preferenceKey);}catch{}
+    };
+    this.rememberFilter.addEventListener("change",savePreference);
+    this.readFilter.addEventListener("change",()=>{
+      this.view=this.readFilter.value;savePreference();
+      this.loadVersion++;this.loading=false;this.items=[];this.next=null;this.render();
+      void this.load();
+    });
     this.close=()=>{if(this.panel.matches(":popover-open"))this.panel.hidePopover();this.bell.setAttribute("aria-expanded","false");};
     this.bell.addEventListener("click",()=>{
       if(this.panel.matches(":popover-open")){this.close();return;}
@@ -125,7 +150,7 @@ class LampasNotifications extends HTMLElement {
     this.older.addEventListener("click",()=>void this.load(true));
     this.onFocus=()=>{if(!document.hidden){void this.refreshCount();this.place();}};
     this.onSession=e=>{
-      this.generation++;
+      this.generation++;this.loadVersion++;this.loading=false;
       this.ticket=null;this.countAt=0;this.items=[];this.next=null;this.render();
       this.session=e.detail?.authenticated===true;
       this.badge.hidden=true;
@@ -226,22 +251,29 @@ class LampasNotifications extends HTMLElement {
   async load(older=false){
     if(this.loading||(older&&!this.next))return;
     this.loading=true;this.older.disabled=true;
-    const generation=this.generation;
+    const generation=this.generation,version=++this.loadVersion,view=this.view;
+    const current=()=>generation===this.generation&&version===this.loadVersion;
     if(!older)this.say("A carregar…");
     try{
-      const page=await this.request("/v1/inbox"+(older?"?before="+encodeURIComponent(this.next):""));
-      if(generation!==this.generation)return;
+      const query=new URLSearchParams({limit:"10",status:view});
+      if(older)query.set("before",String(this.next));
+      const page=await this.request("/v1/inbox?"+query);
+      if(!current())return;
+      if(view!=="all"&&page.status!==view){
+        this.say("O filtro está temporariamente indisponível.");return;
+      }
       this.items=older?[...this.items,...page.items]:page.items;
       this.next=page.next;
-      this.render();this.say(this.items.length?"":"Ainda não tens notificações.");
+      const empty={all:"Ainda não tens notificações.",unread:"Não tens notificações por ler.",read:"Ainda não tens notificações lidas."};
+      this.render();this.say(this.items.length?"":empty[view]);
       this.place();void this.refreshCount(true);
-    }catch{if(generation===this.generation)this.say("Não foi possível carregar as notificações.");}
-    finally{this.loading=false;this.older.disabled=false;}
+    }catch{if(current())this.say("Não foi possível carregar as notificações.");}
+    finally{if(current()){this.loading=false;this.older.disabled=false;}}
   }
   async mark(id,through=false,timeout=6000){await this.request("/v1/read",{id,through},timeout);}
   render(){
     this.list.replaceChildren();
-    this.all.hidden=!this.items.some(item=>!item.read_at);
+    this.all.hidden=this.view==="read"||!this.items.some(item=>!item.read_at);
     this.older.hidden=!this.next;
     const icons={"membership.joined":"◉","proposal.approved":"✓","proposal.rejected":"×",
       "race.cancelled":"×","training.cancelled":"×","training.changed":"↻"};
