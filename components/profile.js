@@ -32,6 +32,9 @@ class LampasProfileMenu extends HTMLElement {
       this.menu.style.maxHeight="calc(100dvh - "+(top+8)+"px)";
     };
     this.onRefresh=()=>this.refresh();
+    this.activityEvents=["pointerdown","keydown","wheel","touchmove"];
+    this.onActivity=event=>{if(event.isTrusted&&!event.repeat)void this.reportActivity();};
+    for(const event of this.activityEvents)document.addEventListener(event,this.onActivity,{capture:true,passive:true});
     this.button.addEventListener("click",()=>{if(!this.profile){this.login(false);return}if(!this.menu.hidden){this.close();return}this.render();this.menu.hidden=false;this.onPosition();this.button.setAttribute("aria-expanded","true")});
     document.addEventListener("pointerdown",this.onOutside);
     document.addEventListener("keydown",this.onKey);
@@ -48,6 +51,7 @@ class LampasProfileMenu extends HTMLElement {
     void this.refresh(true);
   }
   disconnectedCallback(){
+    for(const event of this.activityEvents||[])document.removeEventListener(event,this.onActivity,true);
     document.removeEventListener("pointerdown",this.onOutside);
     document.removeEventListener("keydown",this.onKey);
     window.removeEventListener("resize",this.onPosition);
@@ -70,6 +74,16 @@ class LampasProfileMenu extends HTMLElement {
     }
     document.body.append(form);form.submit();
   }
+  async reportActivity(){
+    if(!this.isConnected||!this.profile||document.hidden)return;
+    const now=Date.now();
+    if(now-(this.activityReportedAt||0)<30000)return;
+    this.activityReportedAt=now;
+    try{
+      await fetch(LR_PROFILE+"/activity",{method:"POST",credentials:"include",cache:"no-store",
+        body:new URLSearchParams({activity:"1"}),redirect:"error",signal:AbortSignal.timeout(5000)});
+    }catch{/* Activity cannot interrupt navigation or sign-in. */}
+  }
   async refresh(initial=false){
     if(this.busy||this.savingName||this.deletingAccount||document.hidden)return;
     this.busy=true;const revision=this.revision;
@@ -81,7 +95,10 @@ class LampasProfileMenu extends HTMLElement {
       if(this.savingName||this.deletingAccount||revision!==this.revision)return;
       if(JSON.stringify(p)!==JSON.stringify(this.profile)){
         const changed=p&&this.profile&&p.name!==this.profile.name;
-        this.profile=p;this.render();
+        const beganSession=Boolean(p&&!this.profile);
+        this.profile=p;
+        if(!p)this.activityReportedAt=0;
+        if(beganSession)void this.reportActivity();this.render();
         window.dispatchEvent(new CustomEvent("lr-profile-session-changed",{detail:{authenticated:Boolean(p),roles:p?.roles||[]}}));
         if(changed)window.dispatchEvent(new Event("lr-profile-name-changed"));
       }
