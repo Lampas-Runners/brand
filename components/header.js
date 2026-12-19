@@ -91,11 +91,13 @@ class LampasNotifications extends HTMLElement {
         .action{border:0;background:transparent;color:inherit;text-decoration:underline;font-weight:650;padding:7px;min-height:34px}
         .filters{margin:4px 0 9px;padding:8px 10px;border:1px solid var(--lr-color-beige-border,#d9cfbd);border-radius:8px;background:var(--lr-color-beige,#f3eee3)}.filter-options{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}.filter-options select{font:inherit;color:inherit;background:var(--lr-color-beige-light,#fbf8f1);border:1px solid var(--lr-color-beige-border,#d9cfbd);border-radius:8px;padding:5px 8px}.filter-options label{display:flex;align-items:center;gap:5px}.remember-filter{accent-color:var(--lr-color-navy,#08294b)}
         .items{display:grid;margin:0;padding:0;list-style:none}
-        li{border-top:1px solid var(--lr-color-beige-border,#d9cfbd)}
-        .item{display:grid;grid-template-columns:24px minmax(0,1fr) 8px;align-items:start;gap:8px;color:inherit;text-decoration:none;padding:11px 3px;overflow-wrap:anywhere}
+        li{border-top:1px solid var(--lr-color-beige-border,#d9cfbd);display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:start}
+        .item{display:block;color:inherit;text-decoration:none;padding:11px 3px;overflow-wrap:anywhere}
         .item:hover{text-decoration:underline}.item span{display:block}.detail,.status{color:#576575}.status{margin:10px 0}
         .timestamp{display:block;margin-top:3px;color:var(--lr-color-muted,#576575);font-size:11px;line-height:1.25}
-        .dot{margin-top:5px;width:8px;height:8px;background:#2165a4;border-radius:50%}
+        .mark-one{display:grid;justify-items:end;align-items:start;width:44px;height:44px;padding:15px 3px 0 0;border:0;border-radius:8px;background:transparent;color:inherit}
+        .mark-one:hover{background:#2165a410}.mark-one:disabled{opacity:.55}
+        .dot{width:8px;height:8px;background:#2165a4;border-radius:50%;pointer-events:none}
         .footer{text-align:center;border-top:1px solid var(--lr-color-beige-border,#d9cfbd);margin-top:3px}
         @media(max-width:640px){.bell{width:var(--lr-header-action-size,37px);height:var(--lr-header-action-size,37px)}}
       </style>
@@ -295,19 +297,45 @@ class LampasNotifications extends HTMLElement {
     finally{if(current()){this.loading=false;this.older.disabled=false;}}
   }
   async mark(id,through=false,timeout=6000){await this.request("/v1/read",{id,through},timeout);}
+  async markOne(item,button,link){
+    if(button.disabled||item.read_at)return;
+    const generation=this.generation;
+    const hadFocus=this.shadowRoot.activeElement===button;
+    button.disabled=true;
+    try{
+      await this.mark(item.id);
+      if(generation!==this.generation)return;
+      const index=this.items.findIndex(entry=>entry.id===item.id);
+      if(index!==-1){
+        if(this.view==="unread"){
+          this.items=this.items.filter(entry=>entry.id!==item.id);
+          this.render();
+          if(!this.items.length)this.say("Não tens notificações por ler.");
+          if(hadFocus)(this.list.querySelectorAll(".item")[Math.min(index,this.items.length-1)]||(!this.older.hidden&&this.older)||this.bell).focus();
+        }else{
+          this.items[index].read_at=new Date().toISOString();
+          item.read_at=this.items[index].read_at;
+          button.remove();
+          link.removeAttribute("aria-label");
+          this.all.hidden=!this.items.some(entry=>!entry.read_at);
+          if(hadFocus)link.focus();
+        }
+      }
+      void this.refreshCount(true);
+    }catch{
+      if(generation===this.generation){button.disabled=false;this.say("Não foi possível marcar esta notificação como lida.");if(hadFocus)button.focus();}
+    }
+  }
   render(){
     this.list.replaceChildren();
     this.all.hidden=this.view==="read"||!this.items.some(item=>!item.read_at);
     this.older.hidden=!this.next;
-    const icons={"membership.joined":"◉","proposal.approved":"✓","proposal.rejected":"×",
-      "race.cancelled":"×","training.cancelled":"×","training.changed":"↻"};
     for(const item of this.items){
       let url;
       try{url=new URL(item.href);if(!notificationDestinations.has(url.origin)||url.username||url.password)continue;}
       catch{continue;}
       const row=document.createElement("li"), link=document.createElement("a");
       link.className="item";link.href=url.href;
-      const icon=document.createElement("span");icon.textContent=icons[item.kind]||"•";icon.setAttribute("aria-hidden","true");
       const text=document.createElement("span"),title=document.createElement("strong"),detail=document.createElement("span");
       title.textContent=item.title;detail.className="detail";detail.textContent=item.detail;
       text.append(title,detail);
@@ -321,10 +349,16 @@ class LampasNotifications extends HTMLElement {
         time.textContent=timestamp;
         text.append(time);
       }
-      link.append(icon,text);
+      link.append(text);
+      row.append(link);
       if(!item.read_at){
         link.setAttribute("aria-label",item.title+": "+item.detail+(timestamp?", "+timestamp:"")+" (não lida)");
-        const dot=document.createElement("span");dot.className="dot";dot.setAttribute("aria-hidden","true");link.append(dot);
+        const button=document.createElement("button"),dot=document.createElement("span");
+        button.className="mark-one";button.type="button";button.title="Marcar como lida";
+        button.setAttribute("aria-label","Marcar como lida: "+item.title+". "+item.detail);
+        dot.className="dot";dot.setAttribute("aria-hidden","true");
+        button.append(dot);row.append(button);
+        button.addEventListener("click",()=>void this.markOne(item,button,link));
       }
       link.addEventListener("click",async e=>{
         this.close();
@@ -341,7 +375,7 @@ class LampasNotifications extends HTMLElement {
         this.close();
         if(!item.read_at)void this.mark(item.id,false,900).catch(()=>{});
       });
-      row.append(link);this.list.append(row);
+      this.list.append(row);
     }
   }
 }

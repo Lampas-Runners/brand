@@ -1,0 +1,45 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+
+const source=readFileSync(new URL('../components/header.js',import.meta.url),'utf8');
+
+test('the individual read button is separate from the destination and marks only its row',async()=>{
+  class Element {
+    constructor(tag){this.tagName=tag;this.children=[];this.handlers={};this.attributes={};}
+    append(...children){for(const child of children){child.parent=this;this.children.push(child);}}
+    setAttribute(key,value){this.attributes[key]=value;}
+    removeAttribute(key){delete this.attributes[key];}
+    addEventListener(event,handler){this.handlers[event]=handler;}
+    replaceChildren(){this.children=[];}
+    remove(){this.parent.children=this.parent.children.filter(item=>item!==this);}
+    focus(){this.focused=true;}
+  }
+  const doc={createElement:tag=>new Element(tag)};
+  const context=vm.createContext({HTMLElement:class{},customElements:{get:()=>false,define:()=>{}},document:doc,URL});
+  vm.runInContext(source,context);
+  const items=[1,2].map(id=>({id,title:"Novo membro",detail:"Corredor",href:"https://admin.lampasrunners.pt/?member="+id}));
+  const marks=[];
+  const notifications=Object.assign(Object.create(vm.runInContext('LampasNotifications.prototype',context)),{
+    items,list:new Element('ul'),all:{},older:{},view:'all',generation:1,shadowRoot:{},
+    mark:async(...args)=>{marks.push(args);},refreshCount:async()=>{},
+    close:()=>assert.fail('the read button must not close the panel')
+  });
+  notifications.render();
+  const [row]=notifications.list.children;
+  const [link,button]=row.children;
+  assert.equal(link.tagName,'a');
+  assert.equal(button.tagName,'button');
+  assert.equal(link.children.length,1);
+  assert.equal(button.children[0].className,'dot');
+  notifications.shadowRoot.activeElement=button;
+  button.handlers.click();
+  await Promise.resolve();
+  await Promise.resolve();
+  assert.deepEqual(marks,[[1]]);
+  assert.ok(items[0].read_at);
+  assert.equal(items[1].read_at,undefined);
+  assert.equal(row.children.length,1);
+  assert.equal(link.focused,true);
+});
