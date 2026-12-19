@@ -177,6 +177,17 @@ class LampasProfileMenu extends HTMLElement {
       link.href=href;
       if(active)link.setAttribute("aria-current","page");
     }}
+    if(global||p.roles.includes("lr-member")||p.roles.includes("calendar-admin")){
+      const personal=add("section","backoffice-box","");
+      personal.setAttribute("aria-label","Área pessoal");
+      add("div","backoffice-heading","Área pessoal",personal);
+      const personalLinks=add("div","links","",personal);
+      const target=new URL("https://calendar.lampasrunners.pt/profile");
+      const active=location.origin===target.origin&&location.pathname.replace(/\/+$/,"")===target.pathname;
+      const link=add("a",active?"active":"","As minhas provas",personalLinks);
+      link.href=target.href;
+      if(active)link.setAttribute("aria-current","page");
+    }
     if(this.hasAttribute("app-settings") && (global||p.roles.includes("lr-member")||p.roles.includes("calendar-admin"))){
       add("div","caption","Preferências da aplicação");
       const settings=add("button","app-settings",this.getAttribute("app-settings")||"Personalizar página");
