@@ -256,13 +256,22 @@ class LampasNotifications extends HTMLElement {
       if(!item.read_at){
         link.setAttribute("aria-label",item.title+": "+item.detail+" (não lida)");
         const dot=document.createElement("span");dot.className="dot";dot.setAttribute("aria-hidden","true");link.append(dot);
-        link.addEventListener("click",async e=>{
-          if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey){void this.mark(item.id).catch(()=>{});return;}
-          e.preventDefault();
-          try{await this.mark(item.id,false,900);}catch{/* Navigation still works. */}
-          location.assign(url.href);
-        });
       }
+      link.addEventListener("click",async e=>{
+        this.close();
+        if(item.read_at)return;
+        const marking=this.mark(item.id,false,900).catch(()=>{});
+        if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+        e.preventDefault();
+        let timer;
+        try{await Promise.race([marking,new Promise(resolve=>{timer=setTimeout(resolve,700);})]);}
+        finally{clearTimeout(timer);location.assign(url.href);}
+      });
+      link.addEventListener("auxclick",e=>{
+        if(e.button!==1)return;
+        this.close();
+        if(!item.read_at)void this.mark(item.id,false,900).catch(()=>{});
+      });
       row.append(link);this.list.append(row);
     }
   }
