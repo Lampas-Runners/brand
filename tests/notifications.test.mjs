@@ -35,8 +35,7 @@ test('the individual read button is separate from the destination and marks only
   assert.equal(button.children[0].className,'dot');
   notifications.shadowRoot.activeElement=button;
   button.handlers.click();
-  await Promise.resolve();
-  await Promise.resolve();
+  await new Promise(setImmediate);
   assert.deepEqual(marks,[[1]]);
   assert.ok(items[0].read_at);
   assert.equal(items[1].read_at,undefined);
@@ -57,4 +56,34 @@ test('mark-all is account-wide even when viewing only read notifications',async(
   assert.ok(notifications.all.disabled);
   assert.match(source,/aria-label="Fechar notificações"/);
   assert.match(source,/aria-label="Marcar todas como lidas"/);
+});
+
+
+test('a visible bell does not fetch private data before session verification', async()=>{
+  const context=vm.createContext({HTMLElement:class{},customElements:{get:()=>false,define:()=>{}},Intl});
+  vm.runInContext(source,context);
+  let status;
+  const notifications=Object.assign(Object.create(vm.runInContext('LampasNotifications.prototype',context)),{
+    request:async()=>assert.fail('an unverified session must not fetch the inbox'),
+    say:value=>{status=value;}
+  });
+  await notifications.load();
+  assert.equal(status,"A validar sessão…");
+  await assert.rejects(notifications.getTicket(undefined),/Session unavailable/);
+});
+
+test('the inbox and unread badge share one ticket request and discard an old session', async()=>{
+  const context=vm.createContext({HTMLElement:class{},customElements:{get:()=>false,define:()=>{}},Intl});
+  vm.runInContext(source,context);
+  let calls=0, release;
+  const notifications=Object.assign(Object.create(vm.runInContext('LampasNotifications.prototype',context)),{
+    generation:1,session:true,
+    issueTicket(){calls++;return new Promise(resolve=>{release=resolve;});}
+  });
+  const a=notifications.getTicket(1), b=notifications.getTicket(1);
+  assert.equal(calls,1);
+  release("fixture");
+  assert.deepEqual(await Promise.all([a,b]),["fixture","fixture"]);
+  notifications.generation++;
+  await assert.rejects(notifications.getTicket(1),/Session unavailable/);
 });

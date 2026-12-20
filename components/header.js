@@ -168,7 +168,9 @@ class LampasNotifications extends HTMLElement {
     this.bell.addEventListener("click",()=>{
       if(this.panel.matches(":popover-open")){this.close();return;}
       this.panel.showPopover();this.place();this.bell.setAttribute("aria-expanded","true");
-      void this.load();
+      // A remembered bell can open a shell, never a private inbox.
+      if(this.session===true)void this.load();
+      else this.say("A validar sessão…");
     });
     this.panel.addEventListener("toggle",e=>{
       this.bell.setAttribute("aria-expanded",String(e.newState==="open"));
@@ -184,9 +186,12 @@ class LampasNotifications extends HTMLElement {
       this.session=e.detail?.authenticated===true;
       this.badge.hidden=true;
       if(!this.session)this.clearBell();
-      else if(!this.hasAttribute("resume-session-ui"))this.hidden=true;
-      this.close();
-      if(this.session)void this.refreshCount();
+      else {
+        const open=this.panel.matches(":popover-open");
+        if(!this.hasAttribute("resume-session-ui"))this.hidden=true;
+        if(open)void this.load();
+        void this.refreshCount();
+      }
     };
     this.onResize=()=>this.place();
     this.onOutside=e=>{
@@ -199,8 +204,8 @@ class LampasNotifications extends HTMLElement {
   }
   connectedCallback(){
     if(this.hasAttribute("resume-session-ui")){
-      this.bell.disabled=true;
       try{this.hidden=Number(sessionStorage.getItem("lr_notification_bell_seen"))<=Date.now();}catch{}
+      this.bell.disabled=this.hidden;
     }
     window.addEventListener("focus",this.onFocus);
     window.addEventListener("resize",this.onResize);
@@ -237,7 +242,15 @@ class LampasNotifications extends HTMLElement {
     }
   }
   async getTicket(generation){
+    if(this.session!==true||generation!==this.generation)throw Error("Session unavailable");
     if(this.ticket?.until>Date.now())return this.ticket.value;
+    if(this.ticketRequest?.generation===generation)return this.ticketRequest.promise;
+    const pending={generation,promise:this.issueTicket(generation)};
+    this.ticketRequest=pending;
+    try{return await pending.promise;}
+    finally{if(this.ticketRequest===pending)this.ticketRequest=null;}
+  }
+  async issueTicket(generation){
     const r=await fetch(ticketEndpoint,{method:"POST",body:new URLSearchParams({request:"token"}),
       credentials:"include",cache:"no-store",redirect:"error",signal:AbortSignal.timeout(6000)});
     if(generation!==this.generation)throw Error("Session unavailable");
@@ -255,6 +268,7 @@ class LampasNotifications extends HTMLElement {
   async request(path,body,timeout=6000){
     const generation=this.generation;
     const token=await this.getTicket(generation);
+    if(generation!==this.generation||this.session!==true)throw Error("Session changed");
     const headers={Authorization:"Bearer "+token};
     if(body)headers["Content-Type"]="application/json";
     const r=await fetch(notificationOrigin+path,{method:body?"POST":"GET",headers,
@@ -284,6 +298,7 @@ class LampasNotifications extends HTMLElement {
   }
   say(value){this.status.textContent=value;this.status.hidden=!value;}
   async load(older=false){
+    if(this.session!==true){this.say("A validar sessão…");return;}
     if(this.loading||(older&&!this.next))return;
     this.loading=true;this.older.disabled=true;
     const generation=this.generation,version=++this.loadVersion,view=this.view;
@@ -301,7 +316,7 @@ class LampasNotifications extends HTMLElement {
       this.next=page.next;
       const empty={all:"Ainda não tens notificações.",unread:"Não tens notificações por ler.",read:"Ainda não tens notificações lidas."};
       this.render();this.say(this.items.length?"":empty[view]);
-      this.place();void this.refreshCount(true);
+      this.place();void this.refreshCount();
     }catch{if(current())this.say("Não foi possível carregar as notificações.");}
     finally{if(current()){this.loading=false;this.older.disabled=false;}}
   }
