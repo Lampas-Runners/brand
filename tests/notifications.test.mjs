@@ -87,3 +87,27 @@ test('the inbox and unread badge share one ticket request and discard an old ses
   notifications.generation++;
   await assert.rejects(notifications.getTicket(1),/Session unavailable/);
 });
+
+test('the first inbox page loads the account filter and an explicit choice saves it', async()=>{
+  const context=vm.createContext({HTMLElement:class{},customElements:{get:()=>false,define:()=>{}},Intl,URLSearchParams});
+  vm.runInContext(source,context);
+  const hits=[];
+  let saved='unread';
+  const client=Object.assign(Object.create(vm.runInContext('LampasNotifications.prototype',context)),{
+    session:true,generation:1,view:'all',items:[],older:{},readFilter:{},filterTrigger:{toggleAttribute(){}},
+    request:async(path,body)=>{
+      hits.push([path,body]);if(body){saved=body.status;return {status:saved};}
+      return {status:saved,items:[],next:null};
+    },
+    render(){},say(){},place(){},refreshCount(){}
+  });
+  await client.load();
+  assert.equal(client.readFilter.value,'unread');
+  assert.match(hits[0][0],/^\/v1\/inbox\?limit=10$/);
+  await client.saveView('read');
+  assert.equal(hits[1][0],'/v1/preferences');
+  assert.equal(hits[1][1].status,'read');
+  assert.equal(client.view,'read');
+  assert.equal(client.readFilter.disabled,false);
+  assert.doesNotMatch(source,/Guardar neste dispositivo|lr_notifications_filter/);
+});

@@ -114,7 +114,7 @@ class LampasNotifications extends HTMLElement {
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 12 4 4 8-8m-3 8 8-8"/></svg>
             </button>
             <button class="heading-button filter-trigger" type="button" aria-expanded="false" aria-controls="lr-notification-filters"
-              aria-label="Filtros e preferências das notificações" title="Filtros e preferências">
+              aria-label="Filtros das notificações" title="Filtros">
               <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="var(--lr-color-beige-light,#fbf8f1)"/><circle cx="15" cy="12" r="2" fill="var(--lr-color-beige-light,#fbf8f1)"/><circle cx="9" cy="18" r="2" fill="var(--lr-color-beige-light,#fbf8f1)"/></svg>
             </button>
             <button class="heading-button close-panel" type="button" aria-label="Fechar notificações" title="Fechar">
@@ -123,8 +123,7 @@ class LampasNotifications extends HTMLElement {
           </div>
         </header>
         <div id="lr-notification-filters" class="filters" hidden><div class="filter-options">
-          <label>Mostrar <select class="read-filter"><option value="all">Todas</option><option value="unread">Por ler</option><option value="read">Lidas</option></select></label>
-          <label><input class="remember-filter" type="checkbox"> Guardar neste dispositivo</label>
+          <label>Mostrar <select class="read-filter" disabled><option value="all">Todas</option><option value="unread">Por ler</option><option value="read">Lidas</option></select></label>
         </div></div>
         <p class="status" role="status" hidden></p><ul class="items"></ul><div class="footer"><button class="action older" type="button" hidden>Ver anteriores</button></div>
       </section>`;
@@ -145,25 +144,7 @@ class LampasNotifications extends HTMLElement {
       this.place();
     });
     this.readFilter=root.querySelector(".read-filter");
-    this.rememberFilter=root.querySelector(".remember-filter");
-    const preferenceKey="lr_notifications_filter";
-    try{
-      const saved=localStorage.getItem(preferenceKey);
-      if(["all","unread","read"].includes(saved)){
-        this.view=saved;this.readFilter.value=saved;this.rememberFilter.checked=true;
-      }
-    }catch{}
-    this.filterTrigger.toggleAttribute("data-filtered",this.view!=="all");
-    const savePreference=()=>{
-      try{if(this.rememberFilter.checked)localStorage.setItem(preferenceKey,this.view);else localStorage.removeItem(preferenceKey);}catch{}
-    };
-    this.rememberFilter.addEventListener("change",savePreference);
-    this.readFilter.addEventListener("change",()=>{
-      this.view=this.readFilter.value;savePreference();
-      this.filterTrigger.toggleAttribute("data-filtered",this.view!=="all");
-      this.loadVersion++;this.loading=false;this.items=[];this.next=null;this.render();
-      void this.load();
-    });
+    this.readFilter.addEventListener("change",()=>void this.saveView(this.readFilter.value));
     this.close=()=>{if(this.panel.matches(":popover-open"))this.panel.hidePopover();this.bell.setAttribute("aria-expanded","false");};
     this.bell.addEventListener("click",()=>{
       if(this.panel.matches(":popover-open")){this.close();return;}
@@ -182,7 +163,8 @@ class LampasNotifications extends HTMLElement {
     this.onSession=e=>{
       this.generation++;this.loadVersion++;this.loading=false;
       this.ticket=null;this.countAt=0;this.items=[];this.next=null;
-      this.unread=0;this.markingAll=false;this.render();
+      this.unread=0;this.markingAll=false;this.savingView=false;
+      this.setView("all");this.readFilter.disabled=true;this.render();
       this.session=e.detail?.authenticated===true;
       this.badge.hidden=true;
       if(!this.session)this.clearBell();
@@ -297,6 +279,32 @@ class LampasNotifications extends HTMLElement {
     }catch{/* Leave the shared header and session alone if the service is not available. */}
   }
   say(value){this.status.textContent=value;this.status.hidden=!value;}
+  setView(view){
+    this.view=view;
+    this.readFilter.value=view;
+    this.filterTrigger.toggleAttribute("data-filtered",view!=="all");
+  }
+  async saveView(view){
+    if(this.session!==true||this.savingView||!["all","unread","read"].includes(view)||view===this.view)return;
+    const generation=this.generation;
+    this.savingView=true;this.readFilter.disabled=true;
+    this.say("A guardar o filtro…");
+    try{
+      const data=await this.request("/v1/preferences",{status:view});
+      if(generation!==this.generation)return;
+      if(data.status!==view)throw Error("Filter not saved");
+      this.setView(view);
+      this.loadVersion++;this.loading=false;this.items=[];this.next=null;this.render();
+      await this.load();
+    }catch{
+      if(generation===this.generation){
+        this.setView(this.view);
+        this.say("Não foi possível guardar o filtro na conta.");
+      }
+    }finally{
+      if(generation===this.generation){this.savingView=false;this.readFilter.disabled=false;}
+    }
+  }
   async load(older=false){
     if(this.session!==true){this.say("A validar sessão…");return;}
     if(this.loading||(older&&!this.next))return;
@@ -305,17 +313,19 @@ class LampasNotifications extends HTMLElement {
     const current=()=>generation===this.generation&&version===this.loadVersion;
     if(!older)this.say("A carregar…");
     try{
-      const query=new URLSearchParams({limit:"10",status:view});
-      if(older)query.set("before",String(this.next));
+      const query=new URLSearchParams({limit:"10"});
+      if(older){query.set("before",String(this.next));query.set("status",view);}
       const page=await this.request("/v1/inbox?"+query);
       if(!current())return;
-      if(view!=="all"&&page.status!==view){
+      if(older&&page.status!==view){
         this.say("O filtro está temporariamente indisponível.");return;
       }
+      if(!older)this.setView(["all","unread","read"].includes(page.status)?page.status:"all");
+      if(!this.savingView)this.readFilter.disabled=false;
       this.items=older?[...this.items,...page.items]:page.items;
       this.next=page.next;
       const empty={all:"Ainda não tens notificações.",unread:"Não tens notificações por ler.",read:"Ainda não tens notificações lidas."};
-      this.render();this.say(this.items.length?"":empty[view]);
+      this.render();this.say(this.items.length?"":empty[this.view]);
       this.place();void this.refreshCount();
     }catch{if(current())this.say("Não foi possível carregar as notificações.");}
     finally{if(current()){this.loading=false;this.older.disabled=false;}}
