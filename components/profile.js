@@ -32,6 +32,7 @@ class LampasProfileMenu extends HTMLElement {
       this.menu.style.maxHeight="calc(100dvh - "+(top+8)+"px)";
     };
     this.onRefresh=()=>this.refresh();
+    this.onReturn=()=>{if(!document.hidden){this.returnedToTab=true;void this.refresh();}};
     this.activityEvents=["pointerdown","keydown","wheel","touchmove"];
     this.onActivity=event=>{if(event.isTrusted&&!event.repeat)void this.reportActivity();};
     for(const event of this.activityEvents)document.addEventListener(event,this.onActivity,{capture:true,passive:true});
@@ -40,8 +41,8 @@ class LampasProfileMenu extends HTMLElement {
     document.addEventListener("keydown",this.onKey);
     window.addEventListener("resize",this.onPosition);
     window.addEventListener("scroll",this.onPosition,true);
-    window.addEventListener("focus",this.onRefresh);
-    document.addEventListener("visibilitychange",this.onRefresh);
+    window.addEventListener("focus",this.onReturn);
+    document.addEventListener("visibilitychange",this.onReturn);
     window.addEventListener("lr-profile-refresh",this.onRefresh);
     this.timer=window.setInterval(this.onRefresh,30000);
     const url=new URL(location.href);
@@ -56,8 +57,8 @@ class LampasProfileMenu extends HTMLElement {
     document.removeEventListener("keydown",this.onKey);
     window.removeEventListener("resize",this.onPosition);
     window.removeEventListener("scroll",this.onPosition,true);
-    window.removeEventListener("focus",this.onRefresh);
-    document.removeEventListener("visibilitychange",this.onRefresh);
+    window.removeEventListener("focus",this.onReturn);
+    document.removeEventListener("visibilitychange",this.onReturn);
     window.removeEventListener("lr-profile-refresh",this.onRefresh);
     clearInterval(this.timer);
   }
@@ -102,8 +103,13 @@ class LampasProfileMenu extends HTMLElement {
         window.dispatchEvent(new CustomEvent("lr-profile-session-changed",{detail:{authenticated:Boolean(p),roles:p?.roles||[]}}));
         if(changed)window.dispatchEvent(new Event("lr-profile-name-changed"));
       }
-      if(p)sessionStorage.removeItem("lr_profile_sso_attempted");
-      if(initial&&!p&&!this.skipSilent&&this.hasAttribute("auto-sso")&&!sessionStorage.getItem("lr_profile_sso_attempted")){
+      const resumeOnReturn=this.returnedToTab&&this.hadProfileInTab;
+      this.returnedToTab=false;
+      if(p){
+        this.hadProfileInTab=true;this.skipSilent=false;
+        sessionStorage.removeItem("lr_profile_sso_attempted");
+      }
+      if((initial||resumeOnReturn)&&!p&&!this.skipSilent&&this.hasAttribute("auto-sso")&&!sessionStorage.getItem("lr_profile_sso_attempted")){
         sessionStorage.setItem("lr_profile_sso_attempted","1");this.login(true);
       }
     }catch{/* Profile service outage never grants access or destroys a valid app session. */}
