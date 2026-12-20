@@ -94,7 +94,7 @@ test('the first inbox page loads the account filter and an explicit choice saves
   const hits=[];
   let saved='unread';
   const client=Object.assign(Object.create(vm.runInContext('LampasNotifications.prototype',context)),{
-    session:true,generation:1,view:'all',items:[],older:{},readFilter:{},filterTrigger:{toggleAttribute(){}},
+    session:true,generation:1,loadVersion:0,view:'all',items:[],older:{},readFilter:{},filterTrigger:{toggleAttribute(){}},
     request:async(path,body)=>{
       hits.push([path,body]);if(body){saved=body.status;return {status:saved};}
       return {status:saved,items:[],next:null};
