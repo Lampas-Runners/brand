@@ -17,7 +17,8 @@ test('the individual read button is separate from the destination and marks only
     focus(){this.focused=true;}
   }
   const doc={createElement:tag=>new Element(tag)};
-  const context=vm.createContext({HTMLElement:class{},customElements:{get:()=>false,define:()=>{}},document:doc,URL});
+  const navigated=[];
+  const context=vm.createContext({HTMLElement:class{},customElements:{get:()=>false,define:()=>{}},document:doc,URL,setTimeout,clearTimeout,location:{assign:url=>navigated.push(url)}});
   vm.runInContext(source,context);
   const items=[1,2].map(id=>({id,title:"Novo membro",detail:"Corredor",href:"https://admin.lampasrunners.pt/?member="+id}));
   const marks=[];
@@ -41,6 +42,14 @@ test('the individual read button is separate from the destination and marks only
   assert.equal(items[1].read_at,undefined);
   assert.equal(row.children.length,1);
   assert.equal(link.focused,true);
+  let prevented=false;
+  await notifications.list.children[1].children[0].handlers.click({preventDefault(){prevented=true;}});
+  assert.equal(prevented,true);
+  assert.deepEqual(marks,[[1],[2]]);
+  assert.ok(items[1].read_at);
+  assert.deepEqual(navigated,["https://admin.lampasrunners.pt/?member=2"]);
+  await notifications.list.children[1].children[0].handlers.click({preventDefault(){assert.fail("read links navigate natively");}});
+  assert.equal(marks.length,2);
 });
 
 test('mark-all is account-wide even when viewing only read notifications',async()=>{
@@ -54,7 +63,8 @@ test('mark-all is account-wide even when viewing only read notifications',async(
   await notifications.markAll();
   assert.deepEqual(hits,["/v1/read-all","reload"]);
   assert.ok(notifications.all.disabled);
-  assert.match(source,/aria-label="Fechar notificações"/);
+  assert.doesNotMatch(source,/close-panel|aria-label="Fechar notificações"/);
+  assert.match(source,/if\(this\.panel\.matches\(":popover-open"\)\)\{this\.close\(\);return;\}/);
   assert.match(source,/aria-label="Marcar todas como lidas"/);
 });
 

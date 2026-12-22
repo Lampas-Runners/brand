@@ -117,9 +117,6 @@ class LampasNotifications extends HTMLElement {
               aria-label="Filtros das notificações" title="Filtros">
               <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="var(--lr-color-beige-light,#fbf8f1)"/><circle cx="15" cy="12" r="2" fill="var(--lr-color-beige-light,#fbf8f1)"/><circle cx="9" cy="18" r="2" fill="var(--lr-color-beige-light,#fbf8f1)"/></svg>
             </button>
-            <button class="heading-button close-panel" type="button" aria-label="Fechar notificações" title="Fechar">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
-            </button>
           </div>
         </header>
         <div id="lr-notification-filters" class="filters" hidden><div class="filter-options">
@@ -134,7 +131,6 @@ class LampasNotifications extends HTMLElement {
     this.status=root.querySelector(".status");
     this.list=root.querySelector(".items");
     this.all=root.querySelector(".all");
-    this.closeButton=root.querySelector(".close-panel");
     this.older=root.querySelector(".older");
     this.filterTrigger=root.querySelector(".filter-trigger");
     this.filterOptions=root.querySelector(".filters");
@@ -156,7 +152,6 @@ class LampasNotifications extends HTMLElement {
     this.panel.addEventListener("toggle",e=>{
       this.bell.setAttribute("aria-expanded",String(e.newState==="open"));
     });
-    this.closeButton.addEventListener("click",()=>{this.close();this.bell.focus();});
     this.all.addEventListener("click",()=>void this.markAll());
     this.older.addEventListener("click",()=>void this.load(true));
     this.onFocus=()=>{if(!document.hidden){void this.refreshCount();this.place();}};
@@ -346,7 +341,7 @@ class LampasNotifications extends HTMLElement {
     finally{
       if(generation===this.generation){
         this.markingAll=false;this.syncAllButton();
-        if(hadFocus&&this.all.disabled&&this.panel.matches(":popover-open"))this.closeButton.focus();
+        if(hadFocus&&this.all.disabled&&this.panel.matches(":popover-open"))this.bell.focus();
       }
     }
   }
@@ -404,29 +399,30 @@ class LampasNotifications extends HTMLElement {
       }
       link.append(text);
       row.append(link);
+      let markButton=null;
       if(!item.read_at){
         link.setAttribute("aria-label",item.title+": "+item.detail+(timestamp?", "+timestamp:"")+" (não lida)");
         const button=document.createElement("button"),dot=document.createElement("span");
         button.className="mark-one";button.type="button";button.title="Marcar como lida";
         button.setAttribute("aria-label","Marcar como lida: "+item.title+". "+item.detail);
         dot.className="dot";dot.setAttribute("aria-hidden","true");
-        button.append(dot);row.append(button);
+        button.append(dot);row.append(button);markButton=button;
         button.addEventListener("click",()=>void this.markOne(item,button,link));
       }
+      const markOpened=()=>markButton&&!item.read_at?this.markOne(item,markButton,link):null;
       link.addEventListener("click",async e=>{
-        this.close();
-        if(item.read_at)return;
-        const marking=this.mark(item.id,false,900).catch(()=>{});
-        if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+        if(e.defaultPrevented)return;
+        const marking=markOpened();
+        if(!marking||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
         e.preventDefault();
         let timer;
-        try{await Promise.race([marking,new Promise(resolve=>{timer=setTimeout(resolve,700);})]);}
+        // Allow the read request to finish first without stranding the link.
+        // Our write request uses keepalive if navigation wins the race.
+        try{await Promise.race([marking,new Promise(resolve=>{timer=setTimeout(resolve,1000);})]);}
         finally{clearTimeout(timer);location.assign(url.href);}
       });
       link.addEventListener("auxclick",e=>{
-        if(e.button!==1)return;
-        this.close();
-        if(!item.read_at)void this.mark(item.id,false,900).catch(()=>{});
+        if(e.button===1&&!e.defaultPrevented)void markOpened();
       });
       this.list.append(row);
     }
