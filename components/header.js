@@ -1,8 +1,22 @@
 // Shared public application navigation. No authentication or permission decisions here.
+const brandRuntime = window.LR_RUNTIME || {};
+function brandOrigin(key, fallback) {
+  const value = brandRuntime[key];
+  if (!value) return fallback;
+  const url = new URL(value);
+  if (url.protocol !== "https:" || url.username || url.password || url.origin !== value) {
+    throw new Error("Invalid Lampas Runners origin: " + key);
+  }
+  return value;
+}
+const brandWww = brandOrigin("www", "https://www.lampasrunners.pt");
+const brandCalendar = brandOrigin("calendar", "https://calendar.lampasrunners.pt");
+const brandRegistrations = brandOrigin("registrations", "https://registrations.lampasrunners.pt");
+const brandAdmin = brandOrigin("admin", "https://admin.lampasrunners.pt");
 const toolCatalog = Object.freeze([
-  {name:"Comunidade de Corrida",host:"www.lampasrunners.pt",href:"https://www.lampasrunners.pt/",icon:'<path d="M3 11 12 3l9 8v10H3zM9 21v-7h6v7"/>'},
-  {name:"Calendário",host:"calendar.lampasrunners.pt",href:"https://calendar.lampasrunners.pt/",icon:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18M8 14h2M14 14h2M8 17h2"/>'},
-  {name:"Dashboard de Inscrições",host:"registrations.lampasrunners.pt",href:"https://registrations.lampasrunners.pt/",icon:'<path d="M3 3v18h18M7 16l5-6 4 3 5-7M16 6h5v5"/>'}
+  {name:"Comunidade de Corrida",host:new URL(brandWww).hostname,href:brandWww+"/",icon:'<path d="M3 11 12 3l9 8v10H3zM9 21v-7h6v7"/>'},
+  {name:"Calendário",host:new URL(brandCalendar).hostname,href:brandCalendar+"/",icon:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18M8 14h2M14 14h2M8 17h2"/>'},
+  {name:"Dashboard de Inscrições",host:new URL(brandRegistrations).hostname,href:brandRegistrations+"/",icon:'<path d="M3 3v18h18M7 16l5-6 4 3 5-7M16 6h5v5"/>'}
 ]);
 class LampasToolsMenu extends HTMLElement {
   constructor(){
@@ -52,11 +66,10 @@ class LampasToolsMenu extends HTMLElement {
 if(!customElements.get("lr-tools-menu"))customElements.define("lr-tools-menu",LampasToolsMenu);
 
 
-const notificationOrigin = "https://notifications.lampasrunners.pt";
-const ticketEndpoint = "https://admin.lampasrunners.pt/auth/profile/notifications-token";
+const notificationOrigin = brandOrigin("notifications", "https://notifications.lampasrunners.pt");
+const ticketEndpoint = brandAdmin + "/auth/profile/notifications-token";
 const notificationTimeFormat = new Intl.DateTimeFormat("pt-PT", {dateStyle:"medium",timeStyle:"short",timeZone:"Europe/Lisbon"});
-const notificationDestinations = new Set(["www", "calendar", "registrations", "admin"]
-  .map(app => "https://" + app + ".lampasrunners.pt"));
+const notificationDestinations = new Set([brandWww, brandCalendar, brandRegistrations, brandAdmin]);
 
 class LampasNotifications extends HTMLElement {
   constructor() {
@@ -457,7 +470,7 @@ class LampasBrandHeader extends HTMLElement {
   connectedCallback() {
     if (this.shadowRoot) return;
     const root = this.attachShadow({ mode: "open" });
-    const rootHref = this.getAttribute("root-href") || "https://www.lampasrunners.pt/";
+    const rootHref = this.getAttribute("root-href") || brandWww + "/";
     const homeHref = this.getAttribute("home-href") || "/";
     const result = new URLSearchParams(location.search);
     if(result.has("lr_profile_result")||result.has("logged_out")){
