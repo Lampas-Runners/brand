@@ -178,7 +178,12 @@ class LampasNotifications extends HTMLElement {
       if(!this.session)this.clearBell();
       else {
         const open=this.panel.matches(":popover-open");
-        if(!this.hasAttribute("resume-session-ui"))this.hidden=true;
+        if(this.hasAttribute("eager-notifications")&&Array.isArray(e.detail?.roles)&&
+            e.detail.roles.some(role=>role==="lr-member"||role==="lr-admin")){
+          // Show only the panel shell before the backend authorizes inbox access.
+          this.hidden=false;this.bell.disabled=false;
+          this.bell.setAttribute("aria-label","Notificações");
+        }else if(!this.hasAttribute("resume-session-ui"))this.hidden=true;
         if(open)void this.load();
         void this.refreshCount();
       }
@@ -512,7 +517,7 @@ class LampasBrandHeader extends HTMLElement {
           <span class="divider" aria-hidden="true">|</span>
           <a class="app-link" href="${homeHref}"></a>
         </div>
-        <div class="actions">${this.hasAttribute("hide-tools")?"":"<lr-tools-menu></lr-tools-menu>"}<lr-notifications ${this.hasAttribute("resume-session-ui")?"resume-session-ui":""}></lr-notifications><slot name="actions"></slot></div>
+        <div class="actions">${this.hasAttribute("hide-tools")?"":"<lr-tools-menu></lr-tools-menu>"}<lr-notifications ${this.hasAttribute("resume-session-ui")?"resume-session-ui":""} ${this.hasAttribute("eager-notifications")?"eager-notifications":""}></lr-notifications><slot name="actions"></slot></div>
       </header>
       <style>
         .identity { display:flex; align-items:center; gap:12px; min-width:0; }
