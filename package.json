@@ -11,7 +11,9 @@
     "README.md",
     "BRANDING.md",
     "components/profile.js",
-    "components/section-preferences.js"
+    "components/section-preferences.js",
+    "preview",
+    "scripts/preview-brand.mjs"
   ],
   "exports": {
     ".": "./styles/brand.css",
@@ -20,7 +22,8 @@
     "./assets/*": "./assets/*",
     "./header.js": "./components/header.js",
     "./profile.js": "./components/profile.js",
-    "./section-preferences.js": "./components/section-preferences.js"
+    "./section-preferences.js": "./components/section-preferences.js",
+    "./preview-brand": "./scripts/preview-brand.mjs"
   },
   "sideEffects": [
     "*.css",

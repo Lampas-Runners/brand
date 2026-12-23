@@ -1,8 +1,22 @@
 // Shared public application navigation. No authentication or permission decisions here.
+const brandRuntime = window.LR_RUNTIME || {};
+function brandOrigin(key, fallback) {
+  const value = brandRuntime[key];
+  if (!value) return fallback;
+  const url = new URL(value);
+  if (url.protocol !== "https:" || url.username || url.password || url.origin !== value) {
+    throw new Error("Invalid Lampas Runners origin: " + key);
+  }
+  return value;
+}
+const brandWww = brandOrigin("www", "https://www.lampasrunners.pt");
+const brandCalendar = brandOrigin("calendar", "https://calendar.lampasrunners.pt");
+const brandRegistrations = brandOrigin("registrations", "https://registrations.lampasrunners.pt");
+const brandAdmin = brandOrigin("admin", "https://admin.lampasrunners.pt");
 const toolCatalog = Object.freeze([
-  {name:"Comunidade de Corrida",host:"www.lampasrunners.pt",href:"https://www.lampasrunners.pt/",icon:'<path d="M3 11 12 3l9 8v10H3zM9 21v-7h6v7"/>'},
-  {name:"Calendário",host:"calendar.lampasrunners.pt",href:"https://calendar.lampasrunners.pt/",icon:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18M8 14h2M14 14h2M8 17h2"/>'},
-  {name:"Dashboard de Inscrições",host:"registrations.lampasrunners.pt",href:"https://registrations.lampasrunners.pt/",icon:'<path d="M3 3v18h18M7 16l5-6 4 3 5-7M16 6h5v5"/>'}
+  {name:"Comunidade de Corrida",host:new URL(brandWww).hostname,href:brandWww+"/",icon:'<path d="M3 11 12 3l9 8v10H3zM9 21v-7h6v7"/>'},
+  {name:"Calendário",host:new URL(brandCalendar).hostname,href:brandCalendar+"/",icon:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18M8 14h2M14 14h2M8 17h2"/>'},
+  {name:"Dashboard de Inscrições",host:new URL(brandRegistrations).hostname,href:brandRegistrations+"/",icon:'<path d="M3 3v18h18M7 16l5-6 4 3 5-7M16 6h5v5"/>'}
 ]);
 class LampasToolsMenu extends HTMLElement {
   constructor(){
@@ -52,11 +66,10 @@ class LampasToolsMenu extends HTMLElement {
 if(!customElements.get("lr-tools-menu"))customElements.define("lr-tools-menu",LampasToolsMenu);
 
 
-const notificationOrigin = "https://notifications.lampasrunners.pt";
-const ticketEndpoint = "https://admin.lampasrunners.pt/auth/profile/notifications-token";
+const notificationOrigin = brandOrigin("notifications", "https://notifications.lampasrunners.pt");
+const ticketEndpoint = brandAdmin + "/auth/profile/notifications-token";
 const notificationTimeFormat = new Intl.DateTimeFormat("pt-PT", {dateStyle:"medium",timeStyle:"short",timeZone:"Europe/Lisbon"});
-const notificationDestinations = new Set(["www", "calendar", "registrations", "admin"]
-  .map(app => "https://" + app + ".lampasrunners.pt"));
+const notificationDestinations = new Set([brandWww, brandCalendar, brandRegistrations, brandAdmin]);
 
 class LampasNotifications extends HTMLElement {
   constructor() {
@@ -457,7 +470,8 @@ class LampasBrandHeader extends HTMLElement {
   connectedCallback() {
     if (this.shadowRoot) return;
     const root = this.attachShadow({ mode: "open" });
-    const rootHref = this.getAttribute("root-href") || "https://www.lampasrunners.pt/";
+    const previewLogo = document.querySelector('meta[name="lr-preview-logo"]')?.getAttribute("content");
+    const rootHref = this.getAttribute("root-href") || brandWww + "/";
     const homeHref = this.getAttribute("home-href") || "/";
     const result = new URLSearchParams(location.search);
     if(result.has("lr_profile_result")||result.has("logged_out")){
@@ -492,7 +506,7 @@ class LampasBrandHeader extends HTMLElement {
       <header>
         <div class="identity">
           <a class="brand" href="${rootHref}" aria-label="Lampas Runners — site principal">
-            <svg class="logo" viewBox="0 0 650 475" role="img" aria-label="Lampas Runners" xmlns="http://www.w3.org/2000/svg"><path fill="#08294b" fill-rule="evenodd" d="M26,445 L26,449 L460,449 L461,446 L449,425 L427,382 L423,378 L152,378 L147,377 L145,375 L145,372 L248,169 L250,167 L285,98 L291,93 L498,93 L511,97 L526,107 L535,118 L540,128 L542,135 L543,150 L540,164 L530,182 L519,194 L510,201 L497,208 L481,212 L301,212 L297,215 L292,226 L290,228 L280,249 L278,251 L256,295 L254,297 L241,323 L241,326 L242,327 L319,327 L323,324 L323,322 L344,281 L348,278 L372,278 L373,277 L420,277 L421,278 L428,278 L429,277 L444,277 L449,279 L452,282 L506,383 L526,418 L540,446 L544,449 L625,449 L626,445 L528,269 L528,267 L531,263 L533,263 L549,255 L571,239 L585,225 L601,203 L612,179 L617,158 L616,125 L611,107 L600,84 L590,70 L578,58 L563,47 L543,37 L517,30 L511,30 L510,29 L243,29 L238,33 L238,35 L227,57 L225,59 L210,90 L194,119 L181,146 L179,148 L166,175 L164,177 L149,208 L147,210 L134,237 L132,239 L106,291 L92,316 L91,320 L89,322Z"/></svg>
+            ${/^\/(?:static\/)?_lr-preview\/logo\.svg$/.test(previewLogo || "") ? `<img class="logo" src="${previewLogo}" alt="Lampas Runners · preview">` : `<svg class="logo" viewBox="0 0 650 475" role="img" aria-label="Lampas Runners" xmlns="http://www.w3.org/2000/svg"><path fill="#08294b" fill-rule="evenodd" d="M26,445 L26,449 L460,449 L461,446 L449,425 L427,382 L423,378 L152,378 L147,377 L145,375 L145,372 L248,169 L250,167 L285,98 L291,93 L498,93 L511,97 L526,107 L535,118 L540,128 L542,135 L543,150 L540,164 L530,182 L519,194 L510,201 L497,208 L481,212 L301,212 L297,215 L292,226 L290,228 L280,249 L278,251 L256,295 L254,297 L241,323 L241,326 L242,327 L319,327 L323,324 L323,322 L344,281 L348,278 L372,278 L373,277 L420,277 L421,278 L428,278 L429,277 L444,277 L449,279 L452,282 L506,383 L526,418 L540,446 L544,449 L625,449 L626,445 L528,269 L528,267 L531,263 L533,263 L549,255 L571,239 L585,225 L601,203 L612,179 L617,158 L616,125 L611,107 L600,84 L590,70 L578,58 L563,47 L543,37 L517,30 L511,30 L510,29 L243,29 L238,33 L238,35 L227,57 L225,59 L210,90 L194,119 L181,146 L179,148 L166,175 L164,177 L149,208 L147,210 L134,237 L132,239 L106,291 L92,316 L91,320 L89,322Z"/></svg>`}
             <span class="name">Lampas Runners</span>
           </a>
           <span class="divider" aria-hidden="true">|</span>
