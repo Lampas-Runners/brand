@@ -170,15 +170,21 @@ class LampasNotifications extends HTMLElement {
     this.onFocus=()=>{if(!document.hidden){void this.refreshCount();this.place();}};
     this.onSession=e=>{
       this.generation++;this.loadVersion++;this.loading=false;
-      this.ticket=null;this.countAt=0;this.items=[];this.next=null;
+      this.ticket=null;this.countAt=0;this.countBackoff=0;this.countRetryAt=0;this.countRequest=null;this.items=[];this.next=null;
       this.unread=0;this.markingAll=false;this.savingView=false;
       this.setView("all");this.readFilter.disabled=true;this.render();
       this.session=e.detail?.authenticated===true;
+      this.quickCount=this.session&&this.hasAttribute("eager-notifications")&&Array.isArray(e.detail?.roles)&&
+        e.detail.roles.some(role=>role==="lr-member"||role==="lr-admin");
       this.badge.hidden=true;
       if(!this.session)this.clearBell();
       else {
         const open=this.panel.matches(":popover-open");
-        if(!this.hasAttribute("resume-session-ui"))this.hidden=true;
+        if(this.quickCount){
+          // Show only the panel shell before the backend authorizes inbox access.
+          this.hidden=false;this.bell.disabled=false;
+          this.bell.setAttribute("aria-label","Notificações");
+        }else if(!this.hasAttribute("resume-session-ui"))this.hidden=true;
         if(open)void this.load();
         void this.refreshCount();
       }
@@ -203,7 +209,7 @@ class LampasNotifications extends HTMLElement {
     document.addEventListener("pointerdown",this.onOutside,true);
     document.addEventListener("keydown",this.onEscape);
     window.addEventListener("lr-profile-session-changed",this.onSession);
-    this.timer=window.setInterval(this.onFocus,60000);
+    this.timer=window.setInterval(this.onFocus,this.hasAttribute("eager-notifications")?8000:60000);
     this.onFocus();
   }
   disconnectedCallback(){
@@ -270,10 +276,20 @@ class LampasNotifications extends HTMLElement {
     return r.json();
   }
   async refreshCount(force=false){
-    if(this.session===false||(this.hasAttribute("resume-session-ui")&&this.session!==true)||(!force&&Date.now()-this.countAt<15000))return;
-    this.countAt=Date.now();
+    const eager=this.hasAttribute("eager-notifications"),now=Date.now();
+    if(this.session===false||(this.hasAttribute("resume-session-ui")&&this.session!==true))return;
+    if(eager&&this.countRequest){
+      if(force)this.countRequest.refresh=true;
+      return;
+    }
+    const interval=eager?(this.quickCount?6500:60000):15000;
+    if(!force&&(now-this.countAt<interval||eager&&now<(this.countRetryAt||0)))return;
+    this.countAt=now;
+    const pending=eager?{generation:this.generation,refresh:false}:null;
+    if(pending)this.countRequest=pending;
     try{
       const data=await this.request("/v1/unread");
+      if(pending?.invalidated)return;
       const count=Math.max(0,Number(data.unread)||0);
       const newUnread=count>(this.unread??0);
       this.unread=count;this.badge.hidden=!count;this.syncAllButton();
@@ -284,7 +300,19 @@ class LampasNotifications extends HTMLElement {
       if(this.hasAttribute("resume-session-ui")){
         try{sessionStorage.setItem("lr_notification_bell_seen",String(Date.now()+1800000));}catch{}
       }
-    }catch{/* Leave the shared header and session alone if the service is not available. */}
+      if(eager){this.countBackoff=0;this.countRetryAt=0;}
+    }catch{
+      // Do not turn a transient service failure into a logout or a busy retry loop.
+      if(pending&&pending.generation===this.generation){
+        this.countBackoff=Math.min(60000,Math.max(16000,(this.countBackoff||0)*2));
+        this.countRetryAt=Date.now()+this.countBackoff;
+      }
+    }finally{
+      if(pending&&this.countRequest===pending){
+        this.countRequest=null;
+        if(pending.refresh&&pending.generation===this.generation&&!this.countRetryAt&&!document.hidden)void this.refreshCount(true);
+      }
+    }
   }
   say(value){this.status.textContent=value;this.status.hidden=!value;}
   setView(view){
@@ -334,7 +362,7 @@ class LampasNotifications extends HTMLElement {
       this.next=page.next;
       const empty={all:"Ainda não tens notificações.",unread:"Não tens notificações por ler.",read:"Ainda não tens notificações lidas."};
       this.render();this.say(this.items.length?"":empty[this.view]);
-      this.place();void this.refreshCount();
+      this.place();void this.refreshCount(!older&&this.hasAttribute("eager-notifications"));
     }catch{if(current())this.say("Não foi possível carregar as notificações.");}
     finally{if(current()){this.loading=false;this.older.disabled=false;}}
   }
@@ -346,6 +374,7 @@ class LampasNotifications extends HTMLElement {
     try{
       await this.request("/v1/read-all",{});
       if(generation!==this.generation)return;
+      if(this.countRequest)this.countRequest.invalidated=true;
       this.unread=0;this.badge.hidden=true;this.bell.setAttribute("aria-label","Notificações");
       // Supersede any fetch started before the whole inbox was marked.
       this.loadVersion++;this.loading=false;
@@ -382,6 +411,7 @@ class LampasNotifications extends HTMLElement {
           if(hadFocus)link.focus();
         }
       }
+      if(this.countRequest)this.countRequest.invalidated=true;
       void this.refreshCount(true);
     }catch{
       if(generation===this.generation){button.disabled=false;this.say("Não foi possível marcar esta notificação como lida.");if(hadFocus)button.focus();}
@@ -512,7 +542,7 @@ class LampasBrandHeader extends HTMLElement {
           <span class="divider" aria-hidden="true">|</span>
           <a class="app-link" href="${homeHref}"></a>
         </div>
-        <div class="actions">${this.hasAttribute("hide-tools")?"":"<lr-tools-menu></lr-tools-menu>"}<lr-notifications ${this.hasAttribute("resume-session-ui")?"resume-session-ui":""}></lr-notifications><slot name="actions"></slot></div>
+        <div class="actions">${this.hasAttribute("hide-tools")?"":"<lr-tools-menu></lr-tools-menu>"}<lr-notifications ${this.hasAttribute("resume-session-ui")?"resume-session-ui":""} ${this.hasAttribute("eager-notifications")?"eager-notifications":""}></lr-notifications><slot name="actions"></slot></div>
       </header>
       <style>
         .identity { display:flex; align-items:center; gap:12px; min-width:0; }
