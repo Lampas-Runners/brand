@@ -1,0 +1,15 @@
+{
+  "modalities": [
+    "Corrida",
+    "Trilho",
+    "Orientação",
+    "Triatlo",
+    "Outra"
+  ],
+  "favoriteDistances": [
+    "5 km",
+    "10 km",
+    "Meia maratona",
+    "Maratona"
+  ]
+}
