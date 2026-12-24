@@ -16,7 +16,7 @@ As aplicações não devem recriar o cabeçalho. Devem consumir o Web Component 
 Enquanto o pacote não estiver num registry npm, instala diretamente do GitHub:
 
 ```bash
-npm install git+https://github.com/Lampas-Runners/brand.git#main
+npm install git+https://github.com/Lampas-Runners/share.git#main
 ```
 
 ## Estilos
