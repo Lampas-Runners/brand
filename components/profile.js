@@ -82,6 +82,7 @@ class LampasProfileMenu extends HTMLElement {
       this.menu.style.maxHeight="calc(100dvh - "+(top+8)+"px)";
     };
     this.onRefresh=()=>this.refresh();
+    this.onPageShow=event=>{if(event.persisted){this.loginPending=false;this.render();void this.refresh();}};
     this.activityEvents=["pointerdown","keydown","wheel","touchmove"];
     this.onActivity=event=>{if(event.isTrusted&&!event.repeat)void this.reportActivity();};
     for(const event of this.activityEvents)document.addEventListener(event,this.onActivity,{capture:true,passive:true});
@@ -93,6 +94,7 @@ class LampasProfileMenu extends HTMLElement {
     window.addEventListener("focus",this.onRefresh);
     document.addEventListener("visibilitychange",this.onRefresh);
     window.addEventListener("lr-profile-refresh",this.onRefresh);
+    window.addEventListener("pageshow",this.onPageShow);
     this.timer=window.setInterval(this.onRefresh,30000);
     const url=new URL(location.href);
     const result=url.searchParams.get("lr_profile_result");
@@ -111,6 +113,7 @@ class LampasProfileMenu extends HTMLElement {
     window.removeEventListener("focus",this.onRefresh);
     document.removeEventListener("visibilitychange",this.onRefresh);
     window.removeEventListener("lr-profile-refresh",this.onRefresh);
+    window.removeEventListener("pageshow",this.onPageShow);
     clearInterval(this.timer);
     clearTimeout(this.profileRetry);
   }
@@ -368,8 +371,8 @@ class LampasProfileMenu extends HTMLElement {
       if(hasMemberProfile){
         const manage=add("a","","O meu perfil",personalLinks);manage.href=LR_PROFILE+"/presentation";
       }
-      const target=new URL(LR_CALENDAR + "/profile");
-      const active=location.origin===target.origin&&location.pathname.replace(/\/+$/,"")===target.pathname;
+      const target=new URL(LR_CALENDAR + "/#os-meus-eventos");
+      const active=location.origin===target.origin&&location.pathname===target.pathname&&location.hash===target.hash;
       const link=add("a",active?"active":"","Os meus eventos",personalLinks);
       link.href=target.href;
       if(active)link.setAttribute("aria-current","page");
