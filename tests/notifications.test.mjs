@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
+const vmContext = fields => vm.createContext({window:{},URL,...fields});
 
 const source=readFileSync(new URL('../components/header.js',import.meta.url),'utf8');
 
@@ -18,7 +19,7 @@ test('the individual read button is separate from the destination and marks only
   }
   const doc={createElement:tag=>new Element(tag)};
   const navigated=[];
-  const context=vm.createContext({HTMLElement:class{},customElements:{get:()=>false,define:()=>{}},document:doc,URL,setTimeout,clearTimeout,location:{assign:url=>navigated.push(url)}});
+  const context=vmContext({HTMLElement:class{},customElements:{get:()=>false,define:()=>{}},document:doc,URL,setTimeout,clearTimeout,location:{assign:url=>navigated.push(url)}});
   vm.runInContext(source,context);
   const items=[1,2].map(id=>({id,title:"Novo membro",detail:"Corredor",href:"https://admin.lampasrunners.pt/?member="+id}));
   const marks=[];
@@ -53,7 +54,7 @@ test('the individual read button is separate from the destination and marks only
 });
 
 test('mark-all is account-wide even when viewing only read notifications',async()=>{
-  const context=vm.createContext({HTMLElement:class{},customElements:{get:()=>false,define:()=>{}},Intl});
+  const context=vmContext({HTMLElement:class{},customElements:{get:()=>false,define:()=>{}},Intl});
   vm.runInContext(source,context);
   const hits=[];
   const notifications=Object.assign(Object.create(vm.runInContext('LampasNotifications.prototype',context)),{
@@ -70,7 +71,7 @@ test('mark-all is account-wide even when viewing only read notifications',async(
 
 
 test('a visible bell does not fetch private data before session verification', async()=>{
-  const context=vm.createContext({HTMLElement:class{},customElements:{get:()=>false,define:()=>{}},Intl});
+  const context=vmContext({HTMLElement:class{},customElements:{get:()=>false,define:()=>{}},Intl});
   vm.runInContext(source,context);
   let status;
   const notifications=Object.assign(Object.create(vm.runInContext('LampasNotifications.prototype',context)),{
@@ -83,7 +84,7 @@ test('a visible bell does not fetch private data before session verification', a
 });
 
 test('the inbox and unread badge share one ticket request and discard an old session', async()=>{
-  const context=vm.createContext({HTMLElement:class{},customElements:{get:()=>false,define:()=>{}},Intl});
+  const context=vmContext({HTMLElement:class{},customElements:{get:()=>false,define:()=>{}},Intl});
   vm.runInContext(source,context);
   let calls=0, release;
   const notifications=Object.assign(Object.create(vm.runInContext('LampasNotifications.prototype',context)),{
@@ -99,7 +100,7 @@ test('the inbox and unread badge share one ticket request and discard an old ses
 });
 
 test('the first inbox page loads the account filter and an explicit choice saves it', async()=>{
-  const context=vm.createContext({HTMLElement:class{},customElements:{get:()=>false,define:()=>{}},Intl,URLSearchParams});
+  const context=vmContext({HTMLElement:class{},customElements:{get:()=>false,define:()=>{}},Intl,URLSearchParams});
   vm.runInContext(source,context);
   const hits=[];
   let saved='unread';

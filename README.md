@@ -83,4 +83,18 @@ Usar `lr-dashboard-content` para separar a área funcional do hero e `lr-surface
 
 ### Menu de perfil
 
-`components/profile.js` é a fonte do menu comum. Serve o asset a partir do próprio build da app, fixando a revisão Brand; não carregar JavaScript do WWW noutros domínios em tempo de execução. O Brand não autoriza operações: consome o estado de sessão fornecido pelo serviço de perfis. O WWW conserva o seu adaptador local de autenticação, `LR_WWW_PROFILE_ADAPTER`, com as funções `begin(silent)` e `notice(result)`. Em UAT, os links de membro usam a página de apresentação e o calendário com «Os meus eventos».
+`profile-menu/index.js` é a fonte do menu comum; `components/profile.js` é gerado para compatibilidade. Serve o asset a partir do próprio build da app, fixando a revisão Brand; não carregar JavaScript do WWW noutros domínios em tempo de execução. O Brand não autoriza operações: consome o estado de sessão fornecido pelo serviço de perfis. O WWW conserva o seu adaptador local de autenticação, `LR_WWW_PROFILE_ADAPTER`, com as funções `begin(silent)` e `notice(result)`. Em UAT, os links de membro usam a página de apresentação e o calendário com «Os meus eventos».
+
+## Organização da biblioteca partilhada
+
+| Pasta | Conteúdo |
+|---|---|
+| `brand/` | CSS, tokens, imagens e material de preview |
+| `header/`, `footer/` | Cabeçalho e rodapé com entradas independentes |
+| `profile-menu/`, `navigation-menu/` | Menu de conta e navegação entre aplicações |
+| `notifications/`, `preferences/` | Sino e preferências |
+| `runtime/` | Configuração partilhada de origens |
+
+Exemplo: `import "@lampas-runners/brand/header";`, `import "@lampas-runners/brand/footer";` e `import "@lampas-runners/brand/profile-menu";`. São módulos do build de cada aplicação, não uma aplicação servida pelo WWW.
+
+Os caminhos antigos (`components/`, `styles/`, `assets/`, `preview/`, `scripts/preview-brand.mjs`) e os exports antigos ficam disponíveis. O ficheiro histórico `components/header.js` continua a juntar cabeçalho, rodapé, navegação e sino. Edita as fontes acima e corre `npm run compat:generate`; `npm run compat:check` confirma que as cópias de compatibilidade correspondem byte a byte. O nome do repositório, o pacote npm e os URLs já usados pelas aplicações não mudam nesta fase.

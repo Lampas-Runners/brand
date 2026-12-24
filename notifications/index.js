@@ -1,0 +1,408 @@
+import { brandOrigin, brandWww, brandCalendar, brandRegistrations, brandAdmin } from "../runtime/origins.js";
+const notificationOrigin = brandOrigin("notifications", "https://notifications.lampasrunners.pt");
+const ticketEndpoint = brandAdmin + "/auth/profile/notifications-token";
+const notificationTimeFormat = new Intl.DateTimeFormat("pt-PT", {dateStyle:"medium",timeStyle:"short",timeZone:"Europe/Lisbon"});
+const notificationDestinations = new Set([brandWww, brandCalendar, brandRegistrations, brandAdmin]);
+
+class LampasNotifications extends HTMLElement {
+  constructor() {
+    super();
+    this.hidden = true;
+    this.generation = 0;
+    this.ticket = null;
+    this.items = [];
+    this.loadVersion = 0;
+    this.view = "all";
+    this.countAt = 0;
+    this.attachShadow({mode:"open"}).innerHTML = `
+      <style>
+        :host{display:inline-flex;flex:0 0 auto;color:var(--lr-color-navy,#08294b);font:400 13px var(--lr-font-body,system-ui,sans-serif)}
+        :host([hidden]),[hidden]{display:none!important}
+        *{box-sizing:border-box}
+        button,a{font:inherit}
+        button{cursor:pointer}
+        a:focus-visible,button:focus-visible{outline:2px solid #2165a4;outline-offset:3px}
+        .bell{position:relative;display:grid;place-items:center;background:var(--lr-color-beige-light,#fbf8f1);border:1px solid var(--lr-color-beige-border,#d9cfbd);color:inherit;width:var(--lr-header-action-size,42px);height:var(--lr-header-action-size,42px);padding:0;border-radius:50%}
+         .bell svg{width:var(--lr-header-action-icon,20px);height:var(--lr-header-action-icon,20px)}
+        .badge{position:absolute;top:-3px;right:-4px;min-width:17px;height:17px;padding:0 3px;border-radius:12px;background:#2165a4;color:white;font-size:10px;font-weight:800;line-height:17px}
+        .panel{position:fixed;inset:auto;margin:0;width:min(410px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto;overscroll-behavior:contain;color:inherit;background:var(--lr-color-beige-light,#fbf8f1);border:1px solid var(--lr-color-beige-border,#d9cfbd);border-radius:13px;box-shadow:0 14px 35px #08294b24;padding:13px 15px}
+        .heading{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px}
+        .heading-actions{display:flex;align-items:center;gap:6px;min-width:0}
+        .heading-button{display:inline-grid;place-items:center;flex:0 0 44px;width:44px;height:44px;position:relative;padding:0;border:1px solid currentColor;border-radius:8px;color:var(--lr-color-navy-secondary,#172d46);background:var(--lr-color-beige-light,#fbf8f1)}
+        .heading-button:hover:not(:disabled){background:var(--lr-color-beige,#f3eee3)}
+        .heading-button:disabled{opacity:.42;cursor:default}
+        @media(max-width:350px){.heading-actions{gap:4px}.heading{gap:4px}h2{font-size:15px!important}}
+        .filter-trigger[aria-expanded=true]{outline:2px solid currentColor;outline-offset:1px}
+        .filter-trigger[data-filtered]::after{content:"";position:absolute;inset:4px 4px auto auto;width:5px;height:5px;border-radius:50%;background:var(--lr-color-gold,#b5965a)}
+        h2{margin:0;font-size:17px;font-weight:800}
+        .action{border:0;background:transparent;color:inherit;text-decoration:underline;font-weight:650;padding:7px;min-height:34px}
+        .filters{margin:4px 0 9px;padding:8px 10px;border:1px solid var(--lr-color-beige-border,#d9cfbd);border-radius:8px;background:var(--lr-color-beige,#f3eee3)}.filter-options{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}.filter-options select{font:inherit;color:inherit;background:var(--lr-color-beige-light,#fbf8f1);border:1px solid var(--lr-color-beige-border,#d9cfbd);border-radius:8px;padding:5px 8px}.filter-options label{display:flex;align-items:center;gap:5px}.remember-filter{accent-color:var(--lr-color-navy,#08294b)}
+        .items{display:grid;margin:0;padding:0;list-style:none}
+        li{border-top:1px solid var(--lr-color-beige-border,#d9cfbd);display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:start}
+        .item{display:block;color:inherit;text-decoration:none;padding:11px 3px;overflow-wrap:anywhere}
+        .item:hover{text-decoration:underline}.item span{display:block}.detail,.status{color:#576575}.status{margin:10px 0}
+        .timestamp{display:block;margin-top:3px;color:var(--lr-color-muted,#576575);font-size:11px;line-height:1.25}
+        .mark-one{display:grid;justify-items:end;align-items:start;width:44px;height:44px;padding:15px 3px 0 0;border:0;border-radius:8px;background:transparent;color:inherit}
+        .mark-one:hover{background:#2165a410}.mark-one:disabled{opacity:.55}
+        .dot{width:8px;height:8px;background:#2165a4;border-radius:50%;pointer-events:none}
+        .footer{text-align:center;border-top:1px solid var(--lr-color-beige-border,#d9cfbd);margin-top:3px}
+        @media(max-width:640px){.bell{width:var(--lr-header-action-size,37px);height:var(--lr-header-action-size,37px)}}
+      </style>
+      <button class="bell" type="button" aria-label="Notificações" aria-expanded="false" aria-controls="lr-notifications-panel">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0"/></svg>
+        <span class="badge" hidden aria-hidden="true"></span>
+      </button>
+      <section id="lr-notifications-panel" class="panel" popover="manual" aria-labelledby="lr-notifications-title">
+        <header class="heading">
+          <h2 id="lr-notifications-title">Notificações</h2>
+          <div class="heading-actions">
+            <button class="heading-button all" type="button" aria-label="Marcar todas como lidas" title="Marcar todas como lidas" disabled>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 12 4 4 8-8m-3 8 8-8"/></svg>
+            </button>
+            <button class="heading-button filter-trigger" type="button" aria-expanded="false" aria-controls="lr-notification-filters"
+              aria-label="Filtros das notificações" title="Filtros">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="var(--lr-color-beige-light,#fbf8f1)"/><circle cx="15" cy="12" r="2" fill="var(--lr-color-beige-light,#fbf8f1)"/><circle cx="9" cy="18" r="2" fill="var(--lr-color-beige-light,#fbf8f1)"/></svg>
+            </button>
+          </div>
+        </header>
+        <div id="lr-notification-filters" class="filters" hidden><div class="filter-options">
+          <label>Mostrar <select class="read-filter" disabled><option value="all">Todas</option><option value="unread">Por ler</option><option value="read">Lidas</option></select></label>
+        </div></div>
+        <p class="status" role="status" hidden></p><ul class="items"></ul><div class="footer"><button class="action older" type="button" hidden>Ver anteriores</button></div>
+      </section>`;
+    const root=this.shadowRoot;
+    this.bell=root.querySelector(".bell");
+    this.panel=root.querySelector(".panel");
+    this.badge=root.querySelector(".badge");
+    this.status=root.querySelector(".status");
+    this.list=root.querySelector(".items");
+    this.all=root.querySelector(".all");
+    this.older=root.querySelector(".older");
+    this.filterTrigger=root.querySelector(".filter-trigger");
+    this.filterOptions=root.querySelector(".filters");
+    this.filterTrigger.addEventListener("click",()=>{
+      this.filterOptions.hidden=!this.filterOptions.hidden;
+      this.filterTrigger.setAttribute("aria-expanded",String(!this.filterOptions.hidden));
+      this.place();
+    });
+    this.readFilter=root.querySelector(".read-filter");
+    this.readFilter.addEventListener("change",()=>void this.saveView(this.readFilter.value));
+    this.close=()=>{if(this.panel.matches(":popover-open"))this.panel.hidePopover();this.bell.setAttribute("aria-expanded","false");};
+    this.bell.addEventListener("click",()=>{
+      if(this.panel.matches(":popover-open")){this.close();return;}
+      this.panel.showPopover();this.place();this.bell.setAttribute("aria-expanded","true");
+      // A remembered bell can open a shell, never a private inbox.
+      if(this.session===true)void this.load();
+      else this.say("A validar sessão…");
+    });
+    this.panel.addEventListener("toggle",e=>{
+      this.bell.setAttribute("aria-expanded",String(e.newState==="open"));
+    });
+    this.all.addEventListener("click",()=>void this.markAll());
+    this.older.addEventListener("click",()=>void this.load(true));
+    this.onFocus=()=>{if(!document.hidden){void this.refreshCount();this.place();}};
+    this.onSession=e=>{
+      this.generation++;this.loadVersion++;this.loading=false;
+      this.ticket=null;this.countAt=0;this.countBackoff=0;this.countRetryAt=0;this.countRequest=null;this.items=[];this.next=null;
+      this.unread=0;this.markingAll=false;this.savingView=false;
+      this.setView("all");this.readFilter.disabled=true;this.render();
+      this.session=e.detail?.authenticated===true;
+      this.quickCount=this.session&&this.hasAttribute("eager-notifications")&&Array.isArray(e.detail?.roles)&&
+        e.detail.roles.some(role=>role==="lr-member"||role==="lr-admin");
+      this.badge.hidden=true;
+      if(!this.session)this.clearBell();
+      else {
+        const open=this.panel.matches(":popover-open");
+        if(this.quickCount){
+          // Show only the panel shell before the backend authorizes inbox access.
+          this.hidden=false;this.bell.disabled=false;
+          this.bell.setAttribute("aria-label","Notificações");
+        }else if(!this.hasAttribute("resume-session-ui"))this.hidden=true;
+        if(open)void this.load();
+        void this.refreshCount();
+      }
+    };
+    this.onResize=()=>this.place();
+    this.onOutside=e=>{
+      if(this.panel.matches(":popover-open")&&!e.composedPath().includes(this))this.close();
+    };
+    this.onEscape=e=>{
+      if(e.key!=="Escape"||!this.panel.matches(":popover-open"))return;
+      e.preventDefault();this.close();this.bell.focus();
+    };
+  }
+  connectedCallback(){
+    if(this.hasAttribute("resume-session-ui")){
+      try{this.hidden=Number(sessionStorage.getItem("lr_notification_bell_seen"))<=Date.now();}catch{}
+      this.bell.disabled=this.hidden;
+    }
+    window.addEventListener("focus",this.onFocus);
+    window.addEventListener("resize",this.onResize);
+    document.addEventListener("visibilitychange",this.onFocus);
+    document.addEventListener("pointerdown",this.onOutside,true);
+    document.addEventListener("keydown",this.onEscape);
+    window.addEventListener("lr-profile-session-changed",this.onSession);
+    this.timer=window.setInterval(this.onFocus,this.hasAttribute("eager-notifications")?8000:60000);
+    this.onFocus();
+  }
+  disconnectedCallback(){
+    window.removeEventListener("focus",this.onFocus);
+    window.removeEventListener("resize",this.onResize);
+    document.removeEventListener("visibilitychange",this.onFocus);
+    document.removeEventListener("pointerdown",this.onOutside,true);
+    document.removeEventListener("keydown",this.onEscape);
+    window.removeEventListener("lr-profile-session-changed",this.onSession);
+    clearInterval(this.timer);
+    this.generation++;
+  }
+  place(){
+    if(!this.panel.matches(":popover-open"))return;
+    const r=this.bell.getBoundingClientRect();
+    const w=this.panel.getBoundingClientRect().width;
+    this.panel.style.left=Math.max(8,Math.min(r.right-w,innerWidth-w-8))+"px";
+    this.panel.style.top=Math.max(8,r.bottom+8)+"px";
+    this.panel.style.maxHeight="calc(100dvh - "+Math.max(16,r.bottom+16)+"px)";
+  }
+  clearBell(){
+    this.ticket=null;this.hidden=true;this.badge.hidden=true;this.unread=0;this.syncAllButton();this.close();
+    if(this.hasAttribute("resume-session-ui")){
+      this.bell.disabled=true;
+      try{sessionStorage.removeItem("lr_notification_bell_seen");}catch{}
+    }
+  }
+  async getTicket(generation){
+    if(this.session!==true||generation!==this.generation)throw Error("Session unavailable");
+    if(this.ticket?.until>Date.now())return this.ticket.value;
+    if(this.ticketRequest?.generation===generation)return this.ticketRequest.promise;
+    const pending={generation,promise:this.issueTicket(generation)};
+    this.ticketRequest=pending;
+    try{return await pending.promise;}
+    finally{if(this.ticketRequest===pending)this.ticketRequest=null;}
+  }
+  async issueTicket(generation){
+    const r=await fetch(ticketEndpoint,{method:"POST",body:new URLSearchParams({request:"token"}),
+      credentials:"include",cache:"no-store",redirect:"error",signal:AbortSignal.timeout(6000)});
+    if(generation!==this.generation)throw Error("Session unavailable");
+    if(r.status===401||r.status===403)this.clearBell();
+    if(!r.ok)throw Error("Session unavailable");
+    const {token,expires_in:ttl}=await r.json();
+    if(typeof token!=="string"||!Number.isFinite(ttl)||generation!==this.generation)throw Error("Invalid session");
+    this.ticket={value:token,until:Date.now()+Math.max(0,ttl-10)*1000};
+    if(this.hasAttribute("resume-session-ui")&&this.session===true){
+      // The authorized session is ready; the unread badge can load independently.
+      this.hidden=false;this.bell.disabled=false;
+    }
+    return token;
+  }
+  async request(path,body,timeout=6000){
+    const generation=this.generation;
+    const token=await this.getTicket(generation);
+    if(generation!==this.generation||this.session!==true)throw Error("Session changed");
+    const headers={Authorization:"Bearer "+token};
+    if(body)headers["Content-Type"]="application/json";
+    const r=await fetch(notificationOrigin+path,{method:body?"POST":"GET",headers,
+      body:body?JSON.stringify(body):undefined,credentials:"omit",cache:"no-store",
+      keepalive:Boolean(body),redirect:"error",signal:AbortSignal.timeout(timeout)});
+    if(generation!==this.generation)throw Error("Session changed");
+    if(r.status===401||r.status===403)this.clearBell();
+    if(!r.ok)throw Error("Notifications unavailable");
+    return r.json();
+  }
+  async refreshCount(force=false){
+    const eager=this.hasAttribute("eager-notifications"),now=Date.now();
+    if(this.session===false||(this.hasAttribute("resume-session-ui")&&this.session!==true))return;
+    if(eager&&this.countRequest){
+      if(force)this.countRequest.refresh=true;
+      return;
+    }
+    const interval=eager?(this.quickCount?6500:60000):15000;
+    if(!force&&(now-this.countAt<interval||eager&&now<(this.countRetryAt||0)))return;
+    this.countAt=now;
+    const pending=eager?{generation:this.generation,refresh:false}:null;
+    if(pending)this.countRequest=pending;
+    try{
+      const data=await this.request("/v1/unread");
+      if(pending?.invalidated)return;
+      const count=Math.max(0,Number(data.unread)||0);
+      const newUnread=count>(this.unread??0);
+      this.unread=count;this.badge.hidden=!count;this.syncAllButton();
+      this.badge.textContent=count>99?"99+":String(count);
+      this.bell.setAttribute("aria-label",count?"Notificações: "+count+" por ler":"Notificações");
+      this.hidden=false;this.bell.disabled=false;
+      if(newUnread)window.dispatchEvent(new Event("lr-notifications-new-unread"));
+      if(this.hasAttribute("resume-session-ui")){
+        try{sessionStorage.setItem("lr_notification_bell_seen",String(Date.now()+1800000));}catch{}
+      }
+      if(eager){this.countBackoff=0;this.countRetryAt=0;}
+    }catch{
+      // Do not turn a transient service failure into a logout or a busy retry loop.
+      if(pending&&pending.generation===this.generation){
+        this.countBackoff=Math.min(60000,Math.max(16000,(this.countBackoff||0)*2));
+        this.countRetryAt=Date.now()+this.countBackoff;
+      }
+    }finally{
+      if(pending&&this.countRequest===pending){
+        this.countRequest=null;
+        if(pending.refresh&&pending.generation===this.generation&&!this.countRetryAt&&!document.hidden)void this.refreshCount(true);
+      }
+    }
+  }
+  say(value){this.status.textContent=value;this.status.hidden=!value;}
+  setView(view){
+    this.view=view;
+    this.readFilter.value=view;
+    this.filterTrigger.toggleAttribute("data-filtered",view!=="all");
+  }
+  async saveView(view){
+    if(this.session!==true||this.savingView||!["all","unread","read"].includes(view)||view===this.view)return;
+    const generation=this.generation;
+    this.savingView=true;this.readFilter.disabled=true;
+    this.say("A guardar o filtro…");
+    try{
+      const data=await this.request("/v1/preferences",{status:view});
+      if(generation!==this.generation)return;
+      if(data.status!==view)throw Error("Filter not saved");
+      this.setView(view);
+      this.loadVersion++;this.loading=false;this.items=[];this.next=null;this.render();
+      await this.load();
+    }catch{
+      if(generation===this.generation){
+        this.setView(this.view);
+        this.say("Não foi possível guardar o filtro na conta.");
+      }
+    }finally{
+      if(generation===this.generation){this.savingView=false;this.readFilter.disabled=false;}
+    }
+  }
+  async load(older=false){
+    if(this.session!==true){this.say("A validar sessão…");return;}
+    if(this.loading||(older&&!this.next))return;
+    this.loading=true;this.older.disabled=true;
+    const generation=this.generation,version=++this.loadVersion,view=this.view;
+    const current=()=>generation===this.generation&&version===this.loadVersion;
+    if(!older)this.say("A carregar…");
+    try{
+      const query=new URLSearchParams({limit:"10"});
+      if(older){query.set("before",String(this.next));query.set("status",view);}
+      const page=await this.request("/v1/inbox?"+query);
+      if(!current())return;
+      if(older&&page.status!==view){
+        this.say("O filtro está temporariamente indisponível.");return;
+      }
+      if(!older)this.setView(["all","unread","read"].includes(page.status)?page.status:"all");
+      if(!this.savingView)this.readFilter.disabled=false;
+      this.items=older?[...this.items,...page.items]:page.items;
+      this.next=page.next;
+      const empty={all:"Ainda não tens notificações.",unread:"Não tens notificações por ler.",read:"Ainda não tens notificações lidas."};
+      this.render();this.say(this.items.length?"":empty[this.view]);
+      this.place();void this.refreshCount(!older&&this.hasAttribute("eager-notifications"));
+    }catch{if(current())this.say("Não foi possível carregar as notificações.");}
+    finally{if(current()){this.loading=false;this.older.disabled=false;}}
+  }
+  syncAllButton(){this.all.disabled=this.markingAll||!(this.unread>0);}
+  async markAll(){
+    if(this.all.disabled)return;
+    const generation=this.generation, hadFocus=this.shadowRoot.activeElement===this.all;
+    this.markingAll=true;this.syncAllButton();
+    try{
+      await this.request("/v1/read-all",{});
+      if(generation!==this.generation)return;
+      if(this.countRequest)this.countRequest.invalidated=true;
+      this.unread=0;this.badge.hidden=true;this.bell.setAttribute("aria-label","Notificações");
+      // Supersede any fetch started before the whole inbox was marked.
+      this.loadVersion++;this.loading=false;
+      await this.load();
+    }catch{if(generation===this.generation)this.say("Não foi possível marcar os avisos como lidos.");}
+    finally{
+      if(generation===this.generation){
+        this.markingAll=false;this.syncAllButton();
+        if(hadFocus&&this.all.disabled&&this.panel.matches(":popover-open"))this.bell.focus();
+      }
+    }
+  }
+  async mark(id,through=false,timeout=6000){await this.request("/v1/read",{id,through},timeout);}
+  async markOne(item,button,link){
+    if(button.disabled||item.read_at)return;
+    const generation=this.generation;
+    const hadFocus=this.shadowRoot.activeElement===button;
+    button.disabled=true;
+    try{
+      await this.mark(item.id);
+      if(generation!==this.generation)return;
+      const index=this.items.findIndex(entry=>entry.id===item.id);
+      if(index!==-1){
+        if(this.view==="unread"){
+          this.items=this.items.filter(entry=>entry.id!==item.id);
+          this.render();
+          if(!this.items.length)this.say("Não tens notificações por ler.");
+          if(hadFocus)(this.list.querySelectorAll(".item")[Math.min(index,this.items.length-1)]||(!this.older.hidden&&this.older)||this.bell).focus();
+        }else{
+          this.items[index].read_at=new Date().toISOString();
+          item.read_at=this.items[index].read_at;
+          button.remove();
+          link.removeAttribute("aria-label");
+          if(hadFocus)link.focus();
+        }
+      }
+      if(this.countRequest)this.countRequest.invalidated=true;
+      void this.refreshCount(true);
+    }catch{
+      if(generation===this.generation){button.disabled=false;this.say("Não foi possível marcar esta notificação como lida.");if(hadFocus)button.focus();}
+    }
+  }
+  render(){
+    this.list.replaceChildren();
+    this.syncAllButton();
+    this.older.hidden=!this.next;
+    for(const item of this.items){
+      let url;
+      try{url=new URL(item.href);if(!notificationDestinations.has(url.origin)||url.username||url.password)continue;}
+      catch{continue;}
+      const row=document.createElement("li"), link=document.createElement("a");
+      link.className="item";link.href=url.href;
+      const text=document.createElement("span"),title=document.createElement("strong"),detail=document.createElement("span");
+      title.textContent=item.title;detail.className="detail";detail.textContent=item.detail;
+      text.append(title,detail);
+      const occurredAt=typeof item.occurred_at==="string"?new Date(item.occurred_at):null;
+      let timestamp="";
+      if(occurredAt&&Number.isFinite(occurredAt.getTime())){
+        const time=document.createElement("time");
+        time.className="timestamp";
+        time.dateTime=occurredAt.toISOString();
+        timestamp=notificationTimeFormat.format(occurredAt);
+        time.textContent=timestamp;
+        text.append(time);
+      }
+      link.append(text);
+      row.append(link);
+      let markButton=null;
+      if(!item.read_at){
+        link.setAttribute("aria-label",item.title+": "+item.detail+(timestamp?", "+timestamp:"")+" (não lida)");
+        const button=document.createElement("button"),dot=document.createElement("span");
+        button.className="mark-one";button.type="button";button.title="Marcar como lida";
+        button.setAttribute("aria-label","Marcar como lida: "+item.title+". "+item.detail);
+        dot.className="dot";dot.setAttribute("aria-hidden","true");
+        button.append(dot);row.append(button);markButton=button;
+        button.addEventListener("click",()=>void this.markOne(item,button,link));
+      }
+      const markOpened=()=>markButton&&!item.read_at?this.markOne(item,markButton,link):null;
+      link.addEventListener("click",async e=>{
+        if(e.defaultPrevented)return;
+        const marking=markOpened();
+        if(!marking||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+        e.preventDefault();
+        let timer;
+        // Allow the read request to finish first without stranding the link.
+        // Our write request uses keepalive if navigation wins the race.
+        try{await Promise.race([marking,new Promise(resolve=>{timer=setTimeout(resolve,1000);})]);}
+        finally{clearTimeout(timer);location.assign(url.href);}
+      });
+      link.addEventListener("auxclick",e=>{
+        if(e.button===1&&!e.defaultPrevented)void markOpened();
+      });
+      this.list.append(row);
+    }
+  }
+}
+if(!customElements.get("lr-notifications"))customElements.define("lr-notifications",LampasNotifications);
+

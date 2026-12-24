@@ -1,0 +1,259 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap");
+@import "./tokens.css";
+
+:root {
+  color-scheme: light;
+}
+
+.lr-brand,
+.lr-brand * {
+  box-sizing: border-box;
+}
+
+.lr-brand {
+  color: var(--lr-color-text);
+  font-family: var(--lr-font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+.lr-container {
+  width: min(var(--lr-content-width), calc(100% - (var(--lr-page-gutter) * 2)));
+  margin-inline: auto;
+}
+
+.lr-header {
+  min-height: var(--lr-header-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  border-bottom: var(--lr-border);
+}
+
+.lr-brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--lr-color-navy);
+  text-decoration: none;
+}
+
+.lr-brand-logo {
+  display: block;
+  width: 52px;
+  height: 40px;
+  object-fit: contain;
+}
+
+.lr-brand-name {
+  font-family: var(--lr-font-heading);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: .2px;
+}
+
+.lr-app-name {
+  padding-left: 14px;
+  border-left: 1px solid var(--lr-color-beige-border);
+  color: var(--lr-color-gold);
+  font-family: var(--lr-font-heading);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .5px;
+}
+
+.lr-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.lr-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 25px 30px;
+  color: var(--lr-color-muted);
+  font-size: 11px;
+}
+
+.lr-footer a {
+  color: var(--lr-color-navy);
+  font-family: var(--lr-font-heading);
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-decoration: none;
+}
+
+.lr-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 10px 18px;
+  border: 1px solid var(--lr-color-navy);
+  border-radius: 999px;
+  background: var(--lr-color-navy);
+  color: var(--lr-color-beige);
+  font: 700 13px var(--lr-font-body);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.lr-button--outline {
+  background: transparent;
+  color: var(--lr-color-navy);
+}
+
+@media (max-width: 700px) {
+  .lr-header { gap: 12px; }
+  .lr-brand-logo { width: 44px; height: 36px; }
+  .lr-brand-name { font-size: 13px; }
+  .lr-app-name {
+    display: inline-block;
+    box-sizing: content-box;
+    /* Keep "Comunidade de" together and wrap "Corrida" below it. */
+    max-inline-size: 10em;
+    flex-shrink: 0;
+    white-space: normal;
+    padding-left: 12px;
+    font-size: 11px;
+    line-height: 1.2;
+  }
+  .lr-header-actions { flex-shrink: 0; }
+  .lr-footer { flex-wrap: wrap; }
+}
+
+@media (max-width: 380px) {
+  .lr-header, .lr-brand-lockup { gap: 5px; }
+  .lr-brand-logo { width: 30px; height: 28px; }
+  .lr-brand-name { font-size: 12px; }
+  .lr-app-name { margin-left: 2px; padding-left: 7px; font-size: 10px; }
+}
+
+/* Shared accordion indicator: the entire section header handles interaction. */
+.lr-section-toggle {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--lr-color-navy-secondary);
+  border-radius: var(--lr-radius-sm);
+  background: var(--lr-color-beige-light);
+  color: var(--lr-color-navy-secondary);
+  font: 500 23px/1 var(--lr-font-body);
+  margin-inline-start: auto;
+  user-select: none;
+}
+
+/* Application foundation. The institutional hero is deliberately independent. */
+.lr-page {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: var(--lr-color-beige);
+  color: var(--lr-color-text);
+  font-family: var(--lr-font-body);
+  -webkit-font-smoothing: antialiased;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+.lr-page, .lr-page * { box-sizing: border-box; }
+.lr-page :where(button, input, select, textarea) { font-family: inherit; }
+.lr-page-header lr-brand-header, lr-brand-header, lr-brand-footer { display: block; }
+.lr-page-footer { margin-top: var(--lr-space-6); }
+
+/* Dashboard page hero — the Calendar is the visual reference. */
+.lr-page-hero {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding-block: var(--lr-hero-padding-top) var(--lr-hero-padding-bottom);
+}
+.lr-page-hero .lr-eyebrow {
+  margin: 1em 0;
+  color: var(--lr-color-gold);
+  font: 700 10px var(--lr-font-body);
+  letter-spacing: 2px;
+}
+.lr-page-hero h1 {
+  margin: 17px 0;
+  color: var(--lr-color-text);
+  font: 800 clamp(44px, 7vw, 72px)/1.02 var(--lr-font-heading);
+  letter-spacing: -3px;
+  overflow-wrap: anywhere;
+}
+.lr-page-hero h1 .lr-accent { color: var(--lr-color-gold); }
+.lr-page-hero .lr-intro-copy {
+  max-width: var(--lr-hero-copy-width);
+  margin: 1em 0;
+  color: var(--lr-color-body-copy);
+  font: 400 16px/1.7 var(--lr-font-body);
+}
+@media (max-width: 420px) {
+  .lr-page-hero h1 { letter-spacing: -2px; }
+}
+.lr-dashboard-content {
+  border-top: var(--lr-border);
+  padding-block: 38px 70px;
+}
+.lr-surface {
+  background: var(--lr-color-beige-light);
+  border: var(--lr-border);
+  border-radius: var(--lr-dashboard-radius);
+  box-shadow: var(--lr-dashboard-shadow);
+}
+
+/* Adapter for existing dashboard markup. Functional layout and state stay local.
+   Specific state styles (e.g. selected, destructive, warning) remain app-owned. */
+.lr-dashboard {
+  --bg: var(--lr-color-beige);
+  --panel: var(--lr-color-beige-light);
+  --panel2: var(--lr-color-white);
+  --line: var(--lr-color-beige-border);
+  --muted: var(--lr-color-muted);
+  --accent: var(--lr-color-navy);
+  --green: #28785e;
+}
+:where(.lr-dashboard) :is(h1,h2,h3,.event-title,.section-heading h2) {
+  font-family: var(--lr-font-heading) !important;
+  color: var(--lr-color-text) !important;
+}
+.lr-dashboard :where(p,.muted,label,.message) { color: var(--lr-color-muted); }
+.lr-dashboard :where(a) { color: var(--lr-color-navy); }
+:where(.lr-dashboard) :is(.panel,.card,.event-card,.analytics-card,.ntfy-modal) {
+  background: var(--lr-color-beige-light) !important;
+  border-color: var(--lr-color-beige-border) !important;
+  color: var(--lr-color-text) !important;
+  border-radius: var(--lr-dashboard-radius) !important;
+  box-shadow: var(--lr-dashboard-shadow);
+}
+:where(.lr-dashboard) button {
+  background: var(--lr-color-navy) !important;
+  color: var(--lr-color-beige-light) !important;
+  border: 1px solid var(--lr-color-navy) !important;
+  border-radius: 999px !important;
+  font-family: var(--lr-font-body);
+}
+:where(.lr-dashboard) button.secondary {
+  background: transparent !important;
+  color: var(--lr-color-navy) !important;
+  border-color: var(--lr-color-beige-border) !important;
+}
+:where(.lr-dashboard) :is(input,select,textarea,.dimension-search,.dimension-menu) {
+  background: var(--lr-color-white) !important;
+  color: var(--lr-color-text) !important;
+  border-color: var(--lr-color-beige-border) !important;
+}
+:where(.lr-dashboard) :is(th,.section-nav,.infra-panel,.event-controls,.event-details,.manage-chevron,.profile-dropdown) {
+  background: var(--lr-color-beige) !important;
+  color: var(--lr-color-text) !important;
+  border-color: var(--lr-color-beige-border) !important;
+}
+:where(.lr-dashboard) th { background: #e9e1d3 !important; }

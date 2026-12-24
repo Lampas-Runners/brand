@@ -1,7 +1,7 @@
 name: Developer independent validation
 on:
   push:
-    branches: ['lr-developer/**']
+    branches: [quality, 'lr-developer/**']
 permissions:
   contents: read
 jobs:
@@ -15,8 +15,10 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
-      - name: Test shared profile menu interaction
-        run: node --test tests/*.test.mjs
+      - name: Check legacy paths and test shared modules
+        run: |
+          npm run compat:check
+          npm test
       - name: Validate JavaScript and package
         run: |
           set -euo pipefail

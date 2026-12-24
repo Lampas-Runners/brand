@@ -13,7 +13,16 @@
     "components/profile.js",
     "components/section-preferences.js",
     "preview",
-    "scripts/preview-brand.mjs"
+    "scripts/preview-brand.mjs",
+    "brand",
+    "header",
+    "footer",
+    "profile-menu",
+    "navigation-menu",
+    "notifications",
+    "preferences",
+    "runtime",
+    "scripts/compat.mjs"
   ],
   "exports": {
     ".": "./styles/brand.css",
@@ -23,12 +32,33 @@
     "./header.js": "./components/header.js",
     "./profile.js": "./components/profile.js",
     "./section-preferences.js": "./components/section-preferences.js",
-    "./preview-brand": "./scripts/preview-brand.mjs"
+    "./preview-brand": "./scripts/preview-brand.mjs",
+    "./brand": "./brand/styles/brand.css",
+    "./brand/tokens.css": "./brand/styles/tokens.css",
+    "./brand/assets/*": "./brand/assets/*",
+    "./brand/preview-build": "./brand/preview-brand.mjs",
+    "./header": "./header/index.js",
+    "./footer": "./footer/index.js",
+    "./profile-menu": "./profile-menu/index.js",
+    "./navigation-menu": "./navigation-menu/index.js",
+    "./notifications": "./notifications/index.js",
+    "./preferences": "./preferences/index.js"
   },
   "sideEffects": [
     "*.css",
     "./components/header.js",
     "./components/profile.js",
-    "./components/section-preferences.js"
-  ]
+    "./components/section-preferences.js",
+    "./header/index.js",
+    "./footer/index.js",
+    "./profile-menu/index.js",
+    "./navigation-menu/index.js",
+    "./notifications/index.js",
+    "./preferences/index.js"
+  ],
+  "scripts": {
+    "compat:generate": "node scripts/compat.mjs",
+    "compat:check": "node scripts/compat.mjs --check",
+    "test": "node --test tests/*.test.mjs"
+  }
 }
