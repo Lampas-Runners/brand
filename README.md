@@ -80,3 +80,7 @@ A página usa `lr-page` no body e `lr-container` para alinhar cabeçalho, conte�
 Usar `lr-dashboard-content` para separar a área funcional do hero e `lr-surface` para painéis comuns. `lr-dashboard` é o adaptador de tema para os dashboards HTML existentes; os estilos de domínio e estados específicos permanecem na aplicação. O WWW mantém o seu hero institucional e usa a mesma fundação de página, tokens e contentor. Para distribuição estática, copiar `styles/brand.css` e `styles/tokens.css` integralmente da mesma revisão.
 
 **Distribuição:** manter `@import "./tokens.css"` sem parâmetros de versão, para que Vite/Astro incorporem os tokens no CSS final. A versão é controlada pelo pacote e pelo hash do asset compilado.
+
+### Menu de perfil
+
+`components/profile.js` é a fonte do menu comum. Serve o asset a partir do próprio build da app, fixando a revisão Brand; não carregar JavaScript do WWW noutros domínios em tempo de execução. O Brand não autoriza operações: consome o estado de sessão fornecido pelo serviço de perfis. O WWW conserva o seu adaptador local de autenticação, `LR_WWW_PROFILE_ADAPTER`, com as funções `begin(silent)` e `notice(result)`. Em UAT, os links de membro usam a página de apresentação e o calendário com «Os meus eventos».
